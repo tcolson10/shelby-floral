@@ -465,43 +465,8 @@ nav li a:focus {
 	overflow: hidden;
 }
 
-/* The photo and overlay sit in a frame that fills the hero. */
-.hero-pin {
-	position: absolute;
-	inset: 0;
-	z-index: 0;
-}
-
-.hero-frame {
-	position: relative;
-	height: 100%;
-}
-
-/* Phones and upright screens: the photo holds still while the words and then
-   the next section scroll up over it. The frame is sticky inside a track twice
-   the hero's height, so it stays at the top of the screen until the hero has
-   scrolled away, and the hero clips it. It's sized from the hero, not the
-   screen, so it doesn't re-zoom when the address bar collapses (which a
-   position: fixed photo did). overflow: clip, unlike hidden, lets sticky work;
-   older browsers fall back to hidden and the photo scrolls with the page. */
-@media (max-width: 768px), (orientation: portrait) {
-	.hero {
-		overflow: hidden;
-		overflow: clip;
-	}
-
-	.hero-pin {
-		bottom: auto;
-		height: 200%;
-	}
-
-	.hero-frame {
-		position: sticky;
-		top: 0;
-		height: 50%;
-	}
-}
-
+/* The photo scrolls with the page. Pinned to the screen (position: fixed), it
+   re-sized and jumped on phones when the address bar collapsed. */
 .hero-bg {
 	position: absolute;
 	top: 0;

@@ -23,17 +23,13 @@ const LandingPage = () => {
 		<div>
 			{/* Hero */}
 			<div className="hero" id="home">
-				<div className="hero-pin">
-					<div className="hero-frame">
-						<Photo
-							file="hero-bridesmaids.jpg"
-							sizes="(orientation: portrait) 66vh, (min-width: 769px) 56vw, 100vw"
-							className="hero-bg"
-							fetchpriority="high"
-						/>
-						<div className="hero-overlay" />
-					</div>
-				</div>
+				<Photo
+					file="hero-bridesmaids.jpg"
+					sizes="(orientation: portrait) 66vh, (min-width: 769px) 56vw, 100vw"
+					className="hero-bg"
+					fetchpriority="high"
+				/>
+				<div className="hero-overlay" />
 				<div className="hero-content">
 					<p className="hero-eyebrow hero-fade-in" style={{ animationDelay: "100ms" }}>
 						Utah Wedding Florist
