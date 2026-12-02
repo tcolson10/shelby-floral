@@ -1,20 +1,7 @@
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import Photo from "./Photo";
 import Lightbox from "./Lightbox";
 import { images } from "../data/images";
-
-// 3 columns on desktop, 2 below 900px (matches the .masonry-* breakpoints).
-function useColumnCount() {
-	const query = "(max-width: 900px)";
-	const [narrow, setNarrow] = useState(() => window.matchMedia(query).matches);
-	useEffect(() => {
-		const mql = window.matchMedia(query);
-		const onChange = (e) => setNarrow(e.matches);
-		mql.addEventListener("change", onChange);
-		return () => mql.removeEventListener("change", onChange);
-	}, []);
-	return narrow ? 2 : 3;
-}
 
 // The first `orderedCount` photos fill complete rows round-robin (photo 1 in
 // column 1, 2 in column 2, …) so they read left to right in list order. Any
@@ -44,35 +31,54 @@ function toColumns(files, count, orderedCount) {
 
 // Masonry photo grid that opens a full-screen viewer on click. Shared by the
 // homepage preview and the full portfolio page.
-function Gallery({ files, eagerCount = 6, orderedCount = files.length }) {
+//
+// The grid is laid out twice, in three columns and in two, and the
+// stylesheet shows whichever fits the screen (.masonry-grid--3 / --2). That
+// way the page's ready-made HTML is right on phones and computers alike, with
+// no reshuffle once the scripts load. Photos in the hidden layout are never
+// downloaded.
+function Gallery({ files, eagerCount = 0, orderedCount = files.length }) {
 	const [lightboxIndex, setLightboxIndex] = useState(null);
-	const columnCount = useColumnCount();
+	const rootRef = useRef(null);
+
+	// Photos still downloading fade in when they arrive. Ones already on screen
+	// before the scripts loaded are left alone.
+	useLayoutEffect(() => {
+		rootRef.current?.querySelectorAll("img").forEach((img) => {
+			if (img.complete) return;
+			img.classList.add("is-loading");
+			const done = () => img.classList.remove("is-loading");
+			img.addEventListener("load", done, { once: true });
+			img.addEventListener("error", done, { once: true });
+		});
+	}, [files]);
 
 	return (
-		<>
-			<div className="masonry-grid">
-				{toColumns(files, columnCount, orderedCount).map((column, c) => (
-					<div className="masonry-column" key={c}>
-						{column.map(({ file, index, scale }) => (
-							<button
-								type="button"
-								className="masonry-item"
-								style={{ aspectRatio: `${images[file].w} / ${images[file].h * scale}` }}
-								key={file}
-								onClick={() => setLightboxIndex(index)}
-								aria-label="View larger photo"
-							>
-								<Photo
-									file={file}
-									sizes="(max-width: 900px) 50vw, 33vw"
-									loading={index < eagerCount ? "eager" : "lazy"}
-									onLoad={(e) => e.target.classList.add("loaded")}
-								/>
-							</button>
-						))}
-					</div>
-				))}
-			</div>
+		<div className="masonry" ref={rootRef}>
+			{[3, 2].map((columnCount) => (
+				<div className={`masonry-grid masonry-grid--${columnCount}`} key={columnCount}>
+					{toColumns(files, columnCount, orderedCount).map((column, c) => (
+						<div className="masonry-column" key={c}>
+							{column.map(({ file, index, scale }) => (
+								<button
+									type="button"
+									className="masonry-item"
+									style={{ aspectRatio: `${images[file].w} / ${images[file].h * scale}` }}
+									key={file}
+									onClick={() => setLightboxIndex(index)}
+									aria-label={`View larger: ${images[file].alt}`}
+								>
+									<Photo
+										file={file}
+										sizes="(max-width: 900px) 50vw, 33vw"
+										loading={index < eagerCount ? "eager" : "lazy"}
+									/>
+								</button>
+							))}
+						</div>
+					))}
+				</div>
+			))}
 			{lightboxIndex !== null && (
 				<Lightbox
 					files={files}
@@ -80,7 +86,7 @@ function Gallery({ files, eagerCount = 6, orderedCount = files.length }) {
 					onClose={() => setLightboxIndex(null)}
 				/>
 			)}
-		</>
+		</div>
 	);
 }
 

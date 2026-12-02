@@ -28,9 +28,9 @@ const images = {
 	"sneak-1.jpeg": { w: 1100, h: 734, alt: "Ceremony room with two white floral columns flanking the windows" },
 	"IMG_4006.JPG": { w: 734, h: 1100, alt: "Bride and bridesmaids in floral dresses holding white bouquets" },
 	"IMG_4007.JPG": { w: 734, h: 1100, alt: "Bridesmaids in floral dresses holding bouquets tied with yellow ribbon" },
-	"laceeWGroom.jpg": { w: 1100, h: 1080, alt: "Smiling couple in a wildflower field, bride holding pink tulips" },
+	"couple-wildflower-field.jpg": { w: 1100, h: 1080, alt: "Smiling couple in a wildflower field, bride holding pink tulips" },
 	"IMG_2952.JPG": { w: 734, h: 1100, alt: "Bridal shoes beside a pale blue and white bouquet on a windowsill" },
-	"Kylie2.JPG": { w: 737, h: 1100, alt: "Bride holding a bright yellow bouquet on a balcony" },
+	"bride-yellow-bouquet.jpg": { w: 737, h: 1100, alt: "Bride holding a bright yellow bouquet on a balcony" },
 	"IMG_3964.jpg": { w: 1067, h: 1600, alt: "Orange, pink and peach blooms cascading up a tree trunk" },
 	"cakeCrop.jpg": { w: 903, h: 1100, alt: "Heart-shaped wedding cake surrounded by bud vases and candles" },
 	"IMG_5156.jpg": { w: 1143, h: 1600, alt: "Column of blue and white hydrangeas beside a white garden bar" },
@@ -58,33 +58,36 @@ const images = {
 	"IMG_9534.jpg": { w: 1143, h: 1600, alt: "Two-tier white cake surrounded by white roses, daisies and peach garden roses" },
 	"band-veil.jpg": { w: 2400, h: 1635, alt: "" },
 	"band-hydrangea.jpg": { w: 2400, h: 3360, alt: "" },
-	"hero-bridesmaids.jpg": { w: 2400, h: 3600, alt: "" },
+	"hero-bridesmaids.jpg": { w: 2400, h: 3600, alt: "Bride with bridesmaids in black gowns holding white bouquets against a blue mountain sky" },
 	"shelby-about.jpg": { w: 1067, h: 1600, alt: "Shelby trimming white roses among white vases on the studio floor" },
-	"IMG_8989.JPG": { w: 733, h: 1100, alt: "Shelby holding white flowers" },
+	"IMG_8989.JPG": { w: 733, h: 1100, alt: "Shelby seated on a blush sofa holding white flowers" },
 };
 
-// Homepage preview, in reading order: left to right, row by row.
+// Homepage preview, in reading order: left to right, row by row. Grouped by
+// palette (mountain blush, white and green, peach, then burgundy and red) so
+// neighbouring photos sit well together. None of these repeat the hero or
+// the photo bands.
 const homeGallery = [
-	"IMG_8790.jpg",
 	"IMG_7633.jpg",
-	"IMG_4486.jpg",
-	"IMG_5167.jpg",
-	"9F174CF3-66EE-4E7F-A50D-5F61FF8BD789.jpeg",
 	"IMG_7623.jpg",
+	"IMG_4486.jpg",
 	"IMG_7686.jpg",
-	"69E94533-5E79-4BEE-8264-76315704CB4E.jpeg",
-	"IMG_6983.jpg",
 	"IMG_7670.jpg",
+	"IMG_7678.jpg",
+	"IMG_8790.jpg",
+	"9F174CF3-66EE-4E7F-A50D-5F61FF8BD789.jpeg",
 	"IMG_0597.jpeg",
 	"IMG_1708.jpg",
-	"IMG_7678.jpg",
-	"IMG_7683.jpg",
+	"IMG_6983.jpg",
+	"69E94533-5E79-4BEE-8264-76315704CB4E.jpeg",
 ];
 
 // /full-portfolio page, in display order.
 const fullGallery = [
 	// Same photos, same order as the homepage preview, so the top matches.
 	...homeGallery,
+	"IMG_5167.jpg",
+	"IMG_7683.jpg",
 	"IMG_9534.jpg",
 	"IMG_7666.jpg",
 	"IMG_7675.jpg",
@@ -119,9 +122,9 @@ const fullGallery = [
 	"IMG_4006.JPG",
 	"IMG_4007.JPG",
 	"IMG_7625.jpg",
-	"laceeWGroom.jpg",
+	"couple-wildflower-field.jpg",
 	"IMG_2952.JPG",
-	"Kylie2.JPG",
+	"bride-yellow-bouquet.jpg",
 	"IMG_3964.jpg",
 	"cakeCrop.jpg",
 ];

@@ -2,50 +2,86 @@
 <html lang="en">
 <head>
     <meta charset="utf-8" />
-    <link rel="icon" type="image/png" sizes="48x48" href="%PUBLIC_URL%/favicon-48.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="%PUBLIC_URL%/images/sf-icon-192.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#1f1f1f" />
-    <meta name="description" content="Shelby Floral is a Utah wedding florist creating custom bouquets, arches, ceremony installations and reception florals. Request a quote today." />
+    <!-- Marks that scripts are running, so content that fades in on scroll is
+         only hidden when a script is there to reveal it. -->
+    <script>document.documentElement.className = "js";</script>
+    <link rel="icon" type="image/png" sizes="48x48" href="%PUBLIC_URL%/favicon-48.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="%PUBLIC_URL%/images/sf-icon-192.png" />
+    <link rel="apple-touch-icon" href="%PUBLIC_URL%/images/sf-icon-180.png" />
+    <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
+    <!-- Fonts: Cormorant Garamond and DM Sans, served from public/fonts (no
+         request to Google). The two every page shows first are preloaded. -->
+    <link rel="preload" href="%PUBLIC_URL%/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="%PUBLIC_URL%/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+        @font-face { font-family: "Cormorant Garamond"; font-style: normal; font-weight: 300 700; font-display: swap; src: url("%PUBLIC_URL%/fonts/cormorant-garamond-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+        @font-face { font-family: "Cormorant Garamond"; font-style: normal; font-weight: 300 700; font-display: swap; src: url("%PUBLIC_URL%/fonts/cormorant-garamond-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+        @font-face { font-family: "Cormorant Garamond"; font-style: italic; font-weight: 300 700; font-display: swap; src: url("%PUBLIC_URL%/fonts/cormorant-garamond-italic-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+        @font-face { font-family: "Cormorant Garamond"; font-style: italic; font-weight: 300 700; font-display: swap; src: url("%PUBLIC_URL%/fonts/cormorant-garamond-italic-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+        @font-face { font-family: "DM Sans"; font-style: normal; font-weight: 300 700; font-display: swap; src: url("%PUBLIC_URL%/fonts/dm-sans-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+        @font-face { font-family: "DM Sans"; font-style: normal; font-weight: 300 700; font-display: swap; src: url("%PUBLIC_URL%/fonts/dm-sans-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    </style>
+    <!-- The title, description and link-preview tags below are the homepage's.
+         scripts/prerender.js replaces them for every other page at build time,
+         from src/data/site.js. -->
+    <title>Shelby Floral | Utah Wedding Florist</title>
+    <meta name="description" content="Shelby Floral is a Utah wedding florist designing bouquets, arches, ceremony installations and reception florals. Now booking 2027." />
     <link rel="canonical" href="https://www.shelbyfloral.com/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Shelby Floral" />
     <meta property="og:title" content="Shelby Floral | Utah Wedding Florist" />
-    <meta property="og:description" content="Custom wedding and event florals across Utah: bouquets, arches, ceremony installations and reception designs." />
-    <meta property="og:image" content="https://www.shelbyfloral.com/images/portfolio/IMG_1325.jpg" />
+    <meta property="og:description" content="Shelby Floral is a Utah wedding florist designing bouquets, arches, ceremony installations and reception florals. Now booking 2027." />
+    <meta property="og:image" content="https://www.shelbyfloral.com/images/og/home.jpg" />
     <meta property="og:url" content="https://www.shelbyfloral.com/" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="apple-touch-icon" href="%PUBLIC_URL%/images/sf-icon-180.png" />
-    <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <title>Shelby Floral | Utah Wedding Florist</title>
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
-        "@type": "Florist",
-        "name": "Shelby Floral Company",
-        "url": "https://www.shelbyfloral.com/",
-        "email": "shelby@shelbyfloral.com",
-        "image": "https://www.shelbyfloral.com/images/portfolio/IMG_1325.jpg",
-        "logo": "https://www.shelbyfloral.com/images/sf-icon-512.png",
-        "description": "Custom wedding and event floral design in Utah.",
-        "areaServed": { "@type": "State", "name": "Utah" },
-        "founder": { "@type": "Person", "name": "Shelby Colson" },
-        "sameAs": ["https://www.instagram.com/shelbyfloral/", "https://www.tiktok.com/@shelbyfloral"]
+        "@graph": [
+            {
+                "@type": "Florist",
+                "@id": "https://www.shelbyfloral.com/#business",
+                "name": "Shelby Floral",
+                "url": "https://www.shelbyfloral.com/",
+                "email": "shelby@shelbyfloral.com",
+                "image": "https://www.shelbyfloral.com/images/og/home.jpg",
+                "logo": "https://www.shelbyfloral.com/images/sf-icon-512.png",
+                "description": "Custom wedding and event floral design in Utah.",
+                "address": { "@type": "PostalAddress", "addressRegion": "UT", "addressCountry": "US" },
+                "areaServed": { "@type": "State", "name": "Utah" },
+                "founder": { "@type": "Person", "name": "Shelby Colson" },
+                "sameAs": ["https://www.instagram.com/shelbyfloral/", "https://www.tiktok.com/@shelbyfloral"]
+            },
+            {
+                "@type": "WebSite",
+                "@id": "https://www.shelbyfloral.com/#website",
+                "name": "Shelby Floral",
+                "url": "https://www.shelbyfloral.com/",
+                "publisher": { "@id": "https://www.shelbyfloral.com/#business" }
+            }
+        ]
     }
     </script>
+    <!-- Microsoft Clarity: only on the live site, and only after the page has
+         finished loading so it never competes with the photos. -->
     <script type="text/javascript">
-        (function(c,l,a,r,i,t,y){
-            c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-        })(window, document, "clarity", "script", "yebrtf4s60");
+        if (/(^|\.)shelbyfloral\.com$/.test(location.hostname)) {
+            window.addEventListener("load", function () {
+                setTimeout(function () {
+                    (function(c,l,a,r,i,t,y){
+                        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+                        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+                        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+                    })(window, document, "clarity", "script", "yebrtf4s60");
+                }, 1500);
+            });
+        }
     </script>
 </head>
 <body>
-    <noscript>You need to enable JavaScript to run this app.</noscript>
     <div id="root"></div>
+    <noscript><p style="margin:0;padding:16px;text-align:center;font-family:sans-serif">The photo viewer and inquiry form need JavaScript. You can also write to shelby@shelbyfloral.com.</p></noscript>
 </body>
 </html>

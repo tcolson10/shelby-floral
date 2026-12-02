@@ -1,61 +1,39 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
-import {
-	Routes,
-	Route,
-	Link,
-	useNavigate,
-	useLocation,
-	useNavigationType,
-	Navigate,
-} from "react-router-dom";
-import ReactGA4 from "react-ga4";
-import "./App.css";
+import { Routes, Route, Link, useNavigate, useLocation, useNavigationType } from "react-router-dom";
 import LandingPage from "./components/LandingPage";
 import PortfolioFull from "./components/PortfolioFull";
 import TestimonialsFull from "./components/TestimonialsFull";
-import Partnerships from "./components/Partnerships";
+import Privacy from "./components/Privacy";
+import NotFound from "./components/NotFound";
+import { startAnalytics, trackPageView, rememberFirstTouch } from "./analytics";
+import {
+	SITE_URL,
+	CONTACT_EMAIL,
+	INSTAGRAM,
+	TIKTOK_URL,
+	PAGES,
+	NOT_FOUND,
+	LEGACY_SECTIONS,
+	trimSlash,
+	pageKey,
+} from "./data/site";
 
 // Scroll position of every page visited in this session, keyed by history
 // entry, so Back returns visitors to exactly where they were.
 const savedScroll = new Map();
 
-const DEFAULT_DESCRIPTION =
-	"Shelby Floral is a Utah wedding florist creating custom bouquets, arches, ceremony installations and reception florals. Request a quote today.";
-
-// Browser-tab titles and search descriptions per route. /partnerships sets
-// its own from src/data/mediaKitData.js.
-const PAGE_META = {
-	"/": { title: "Shelby Floral | Utah Wedding Florist" },
-	"/portfolio": { title: "Portfolio | Shelby Floral" },
-	"/about": { title: "About Shelby | Shelby Floral" },
-	"/testimonials": { title: "Testimonials | Shelby Floral" },
-	"/contact": { title: "Request a Quote | Shelby Floral" },
-	"/faq": { title: "FAQ | Shelby Floral" },
-	"/full-portfolio": {
-		title: "Full Portfolio | Shelby Floral",
-		description: "Bouquets, arches, aisle florals and reception designs from Shelby Floral weddings across Utah.",
-	},
-	"/full-testimonials": {
-		title: "Client Reviews | Shelby Floral",
-		description: "What couples say about working with Shelby Floral, a Utah wedding florist.",
-	},
-};
-
-// The address the site is served from. shelbyfloral.com redirects here.
-const SITE_URL = "https://www.shelbyfloral.com";
-
-const CONTACT_EMAIL = "shelby@shelbyfloral.com";
-
-const SECTION_ROUTES = ["", "home", "portfolio", "about", "testimonials", "contact", "faq"];
-
+// Homepage sections, in page order. Each links to /#name.
 const NAV_ITEMS = [
-	["home", "Home"],
 	["portfolio", "Portfolio"],
 	["about", "About"],
 	["testimonials", "Testimonials"],
-	["contact", "Contact"],
+	["process", "Process"],
 	["faq", "FAQ"],
 ];
+
+const prefersReducedMotion = () =>
+	typeof window.matchMedia === "function" &&
+	window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function App() {
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -64,42 +42,62 @@ function App() {
 	const navigate = useNavigate();
 	const location = useLocation();
 	const navigationType = useNavigationType();
-	const gaInitialized = useRef(false);
+	const mainRef = useRef(null);
+	const footerRef = useRef(null);
+	const firstPage = useRef(true);
+	const lastPage = useRef(null);
 
-	// Initialize GA4 once on mount
+	const path = trimSlash(location.pathname);
+	const page = pageKey(location.pathname);
+	const isHome = page === "/";
+
+	// Google Analytics waits until the page has finished loading.
 	useEffect(() => {
-		if (!gaInitialized.current) {
-			ReactGA4.initialize("G-9P0D4PPB65");
-			gaInitialized.current = true;
-		}
+		rememberFirstTouch();
+		let timer;
+		const start = () => {
+			timer = setTimeout(startAnalytics, 1500);
+		};
+		if (document.readyState === "complete") start();
+		else window.addEventListener("load", start, { once: true });
+		return () => {
+			window.removeEventListener("load", start);
+			clearTimeout(timer);
+		};
 	}, []);
 
-	// Track page views on route change
+	// Older section links (/about, /faq…) become /#about, /#faq.
 	useEffect(() => {
-		ReactGA4.send({
-			hitType: "pageview",
-			page_title: document.title,
-			page_location: window.location.href,
-			page_path: location.pathname + location.search,
-		});
-	}, [location]);
+		if (path in LEGACY_SECTIONS) {
+			const section = LEGACY_SECTIONS[path];
+			navigate(section ? `/#${section}` : "/", { replace: true });
+		}
+	}, [path, navigate]);
 
-	// Per-page title, description and canonical address
+	// Per-page title, description and canonical address, then one page view.
+	// (The title is set first so analytics records the right one.)
 	useEffect(() => {
-		// The section links (/about, /faq…) are the homepage scrolled down, so they
-		// point Google at the homepage. Separate pages point at themselves.
-		const section = SECTION_ROUTES.includes(location.pathname.replace(/^\/|\/$/g, ""));
-		const canonical = SITE_URL + (section ? "/" : location.pathname.replace(/\/$/, ""));
+		if (path in LEGACY_SECTIONS) return;
+		const meta = PAGES[page] ?? NOT_FOUND;
+		const canonical = SITE_URL + (page === "404" ? path : page);
+		document.title = meta.title;
+		document.querySelector('meta[name="description"]')?.setAttribute("content", meta.description);
 		document.querySelector('link[rel="canonical"]')?.setAttribute("href", canonical);
 		document.querySelector('meta[property="og:url"]')?.setAttribute("content", canonical);
-
-		const meta = PAGE_META[location.pathname];
-		if (!meta) return;
-		document.title = meta.title;
-		document
-			.querySelector('meta[name="description"]')
-			?.setAttribute("content", meta.description ?? DEFAULT_DESCRIPTION);
-	}, [location.pathname]);
+		document.querySelector('meta[property="og:title"]')?.setAttribute("content", meta.title);
+		// Pages that don't exist are kept out of search results.
+		let robots = document.querySelector('meta[name="robots"]');
+		if (page === "404" && !robots) {
+			robots = document.createElement("meta");
+			robots.name = "robots";
+			robots.content = "noindex";
+			document.head.appendChild(robots);
+		} else if (page !== "404") {
+			robots?.remove();
+		}
+		trackPageView(path + location.search);
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [path]);
 
 	// Transparent nav: track scroll position
 	useEffect(() => {
@@ -125,16 +123,7 @@ function App() {
 		const els = document.querySelectorAll(".reveal");
 		els.forEach((el) => observer.observe(el));
 		return () => observer.disconnect();
-	}, [location.pathname]);
-
-	const scrollToSection = (sectionId) => {
-		const section = document.getElementById(sectionId);
-		if (!section) return;
-		const headerHeight = document.querySelector("header")?.offsetHeight ?? 80;
-		const top =
-			section.getBoundingClientRect().top + window.pageYOffset - headerHeight;
-		window.scrollTo({ top, behavior: "smooth" });
-	};
+	}, [page]);
 
 	// The app manages scroll position itself (below), not the browser.
 	useEffect(() => {
@@ -161,26 +150,73 @@ function App() {
 		};
 	}, [location.key]);
 
-	// Going Back (or Forward) returns to the saved spot; following a link to
-	// a section scrolls to that section.
+	// Going Back (or Forward) returns to the saved spot; a link to a section
+	// (/#about) scrolls to it; any other page opens at the top.
 	useLayoutEffect(() => {
+		const arriving = firstPage.current;
+		firstPage.current = false;
+		const cameFrom = lastPage.current;
+		lastPage.current = page;
+
 		const saved = savedScroll.get(location.key);
 		if (navigationType === "POP" && saved !== undefined) {
-			window.scrollTo(0, saved);
+			window.scrollTo({ top: saved, behavior: "instant" });
 			// Once more after images and fonts settle, in case the page grew.
-			const t = setTimeout(() => window.scrollTo(0, saved), 120);
+			const t = setTimeout(() => window.scrollTo({ top: saved, behavior: "instant" }), 120);
 			return () => clearTimeout(t);
 		}
-		const path = location.pathname.replace(/^\//, "");
-		if (SECTION_ROUTES.includes(path)) {
-			const sectionId = path === "" ? "home" : path;
-			const t = setTimeout(() => scrollToSection(sectionId), 100);
+
+		const sectionId = location.hash.slice(1) || LEGACY_SECTIONS[path];
+		const section = sectionId && document.getElementById(sectionId);
+		if (section) {
+			// Glide when moving within the page; jump when arriving from elsewhere.
+			const glide = cameFrom === page && navigationType === "PUSH" && !prefersReducedMotion();
+			const go = () => section.scrollIntoView({ behavior: glide ? "smooth" : "instant", block: "start" });
+			go();
+			if (!arriving) section.focus({ preventScroll: true });
+			if (glide) return undefined;
+			// Once more after images and fonts settle, in case the page shifted.
+			const t = setTimeout(go, 150);
 			return () => clearTimeout(t);
 		}
-		// Any other page (full portfolio, testimonials, partnerships) opens at the top.
-		window.scrollTo(0, 0);
+
+		if (arriving) return undefined;
+		// The name in the header glides back to the top of the homepage.
+		const samePage = cameFrom === page && navigationType === "PUSH";
+		window.scrollTo({ top: 0, behavior: samePage && !prefersReducedMotion() ? "smooth" : "instant" });
+		// Keyboard and screen-reader users start at the top of the new page.
+		mainRef.current?.focus({ preventScroll: true });
+		return undefined;
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [location.key]);
+
+	// While the phone menu is open: the page behind it holds still and is
+	// skipped by Tab, and Esc closes the menu.
+	useEffect(() => {
+		if (!isMenuOpen) return undefined;
+		const prevOverflow = document.body.style.overflow;
+		document.body.style.overflow = "hidden";
+		const behind = [mainRef.current, footerRef.current].filter(Boolean);
+		behind.forEach((el) => {
+			el.inert = true;
+		});
+		const onKeyDown = (e) => {
+			if (e.key === "Escape") setIsMenuOpen(false);
+		};
+		// Turning the phone sideways or widening the window leaves the menu behind.
+		const wide = window.matchMedia?.("(min-width: 769px)");
+		const onWide = (e) => e.matches && setIsMenuOpen(false);
+		window.addEventListener("keydown", onKeyDown);
+		wide?.addEventListener?.("change", onWide);
+		return () => {
+			document.body.style.overflow = prevOverflow;
+			behind.forEach((el) => {
+				el.inert = false;
+			});
+			window.removeEventListener("keydown", onKeyDown);
+			wide?.removeEventListener?.("change", onWide);
+		};
+	}, [isMenuOpen]);
 
 	// mailto: only works when the device has a mail app set up, so also copy
 	// the address and say so, in case nothing opens.
@@ -190,70 +226,78 @@ function App() {
 		setTimeout(() => setEmailCopied(false), 3000);
 	};
 
-	const handleNavigation = (path) => {
-		setIsMenuOpen(false);
-		navigate(path === "home" ? "/" : `/${path}`);
+	const closeMenu = () => setIsMenuOpen(false);
+
+	const skipToContent = (e) => {
+		e.preventDefault();
+		mainRef.current?.focus();
+		mainRef.current?.scrollIntoView({ behavior: "instant", block: "start" });
 	};
 
-	// Every section route (/about, /contact…) renders the homepage, hero included.
-	const isHome = SECTION_ROUTES.includes(location.pathname.replace(/^\//, ""));
 	const navTransparent = isHome && !scrolled && !isMenuOpen;
 
 	return (
 		<div className="app-container">
+			<a className="skip-link" href="#main" onClick={skipToContent}>
+				Skip to content
+			</a>
 			<header className={navTransparent ? "nav-transparent" : "nav-scrolled"}>
+				<Link to="/" className="site-name" onClick={closeMenu}>
+					Shelby Floral
+				</Link>
 				<button
 					className={`hamburger ${isMenuOpen ? "active" : ""}`}
 					onClick={() => setIsMenuOpen(!isMenuOpen)}
 					aria-label={isMenuOpen ? "Close menu" : "Open menu"}
 					aria-expanded={isMenuOpen}
+					aria-controls="site-menu"
 				>
 					<span className="hamburger-line"></span>
 					<span className="hamburger-line"></span>
 					<span className="hamburger-line"></span>
 				</button>
-				<nav className={isMenuOpen ? "nav-active" : ""}>
+				<nav id="site-menu" className={isMenuOpen ? "nav-active" : ""} aria-label="Main">
 					<ul>
-						{NAV_ITEMS.map(([path, label]) => (
-							<li key={path}>
-								<Link
-									to={path === "home" ? "/" : `/${path}`}
-									onClick={() => handleNavigation(path)}
-								>
+						{NAV_ITEMS.map(([section, label]) => (
+							<li key={section}>
+								<Link to={`/#${section}`} onClick={closeMenu}>
 									{label}
 								</Link>
 							</li>
 						))}
 					</ul>
+					<Link to="/#contact" className="nav-inquire" onClick={closeMenu}>
+						Inquire
+					</Link>
+					<a className="nav-instagram" href={INSTAGRAM.url} target="_blank" rel="noopener noreferrer">
+						{INSTAGRAM.handle}
+					</a>
 				</nav>
 			</header>
-			<main>
-				<Routes>
+			<main id="main" ref={mainRef} tabIndex={-1}>
+				{/* Older section links (/about…) show the homepage while they redirect. */}
+				<Routes location={isHome ? { ...location, pathname: "/" } : location}>
 					<Route path="/" element={<LandingPage />} />
-					<Route path="/about" element={<LandingPage />} />
-					<Route path="/portfolio" element={<LandingPage />} />
-					<Route path="/testimonials" element={<LandingPage />} />
-					<Route path="/contact" element={<LandingPage />} />
-					<Route path="/faq" element={<LandingPage />} />
 					<Route path="/full-portfolio" element={<PortfolioFull />} />
 					<Route path="/full-testimonials" element={<TestimonialsFull />} />
-					<Route path="/partnerships" element={<Partnerships />} />
-					<Route path="*" element={<Navigate to="/" replace />} />
+					<Route path="/privacy" element={<Privacy />} />
+					<Route path="*" element={<NotFound />} />
 				</Routes>
 			</main>
-			<footer className="site-footer">
+			<footer className="site-footer" ref={footerRef}>
 				<p className="footer-name">Shelby Floral</p>
 				<p className="footer-tagline">Wedding &amp; Event Florals · Utah</p>
 				<nav className="footer-nav" aria-label="Footer">
-					{NAV_ITEMS.filter(([path]) => path !== "home").map(([path, label]) => (
-						<Link key={path} to={`/${path}`} onClick={() => handleNavigation(path)}>
+					{NAV_ITEMS.map(([section, label]) => (
+						<Link key={section} to={`/#${section}`}>
 							{label}
 						</Link>
 					))}
+					<Link to="/#contact">Inquire</Link>
 				</nav>
 				<div className="footer-icons">
 					<a
-						href="https://www.instagram.com/shelbyfloral/"
+						href={INSTAGRAM.url}
 						target="_blank"
 						rel="noopener noreferrer"
 						aria-label="Instagram"
@@ -265,7 +309,7 @@ function App() {
 						</svg>
 					</a>
 					<a
-						href="https://www.tiktok.com/@shelbyfloral"
+						href={TIKTOK_URL}
 						target="_blank"
 						rel="noopener noreferrer"
 						aria-label="TikTok"
@@ -281,13 +325,17 @@ function App() {
 						</svg>
 					</a>
 				</div>
+				<a className="footer-handle" href={INSTAGRAM.url} target="_blank" rel="noopener noreferrer">
+					{INSTAGRAM.handle}
+				</a>
 				<p className={`footer-copied${emailCopied ? " is-shown" : ""}`} role="status">
 					{emailCopied && <>Email copied: {CONTACT_EMAIL}</>}
 				</p>
 				<p className="footer-meta">
-					<span>Utah Wedding Florist</span>
+					{/* The year can differ from the one in the ready-made HTML after New Year. */}
+					<span>© <span suppressHydrationWarning>{new Date().getFullYear()}</span> Shelby Floral</span>
 					<span className="footer-meta-dot" aria-hidden="true"> · </span>
-					<span>© {new Date().getFullYear()} Shelby Floral</span>
+					<Link to="/privacy">Privacy</Link>
 				</p>
 			</footer>
 		</div>

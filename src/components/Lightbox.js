@@ -22,6 +22,20 @@ function Lightbox({ files, startIndex, onClose }) {
 			if (e.key === "Escape") onClose();
 			else if (e.key === "ArrowLeft" && files.length > 1) goPrev();
 			else if (e.key === "ArrowRight" && files.length > 1) goNext();
+			else if (e.key === "Tab") {
+				// Keep Tab inside the viewer instead of wandering the page behind it.
+				const buttons = [...containerRef.current.querySelectorAll("button")];
+				const first = buttons[0];
+				const last = buttons[buttons.length - 1];
+				const active = document.activeElement;
+				if (e.shiftKey && (active === first || !buttons.includes(active))) {
+					e.preventDefault();
+					last.focus();
+				} else if (!e.shiftKey && (active === last || !buttons.includes(active))) {
+					e.preventDefault();
+					first.focus();
+				}
+			}
 		};
 		window.addEventListener("keydown", onKeyDown);
 
@@ -81,6 +95,7 @@ function Lightbox({ files, startIndex, onClose }) {
 				key={files[index]}
 				file={files[index]}
 				sizes="90vw"
+				loading="eager"
 				className="lightbox-image"
 				onClick={(e) => e.stopPropagation()}
 			/>

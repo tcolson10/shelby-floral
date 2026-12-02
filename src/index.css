@@ -36,8 +36,17 @@
 
 
 /* ======== BASE ======== */
-html {
-	scroll-behavior: smooth;
+/* Scrolling to a section is done in src/App.js, which glides only when the
+   visitor has not asked for reduced motion. */
+
+/* Sections reached by a link (/#about…) stop just below the fixed header. */
+[id][tabindex="-1"] {
+	scroll-margin-top: var(--header-height);
+}
+
+/* These receive focus from script after a link is followed; no ring needed. */
+[tabindex="-1"]:focus {
+	outline: none;
 }
 
 body {
@@ -65,15 +74,6 @@ iframe,
 video {
 	max-width: 100%;
 	height: auto;
-}
-
-:target::before {
-	content: "";
-	display: block;
-	height: var(--header-height);
-	margin-top: calc(-1 * var(--header-height));
-	visibility: hidden;
-	pointer-events: none;
 }
 
 /* ======== TYPOGRAPHY ======== */
@@ -132,120 +132,110 @@ button:focus-visible {
 }
 
 /* ======== HEADER & NAVIGATION ======== */
+/* First stop for keyboard users: jumps past the menu. Hidden until focused. */
+.skip-link {
+	position: absolute;
+	top: -80px;
+	left: 12px;
+	z-index: 1100;
+	padding: 14px 20px;
+	background: var(--ink);
+	color: var(--white);
+	font-size: 0.8rem;
+	letter-spacing: 0.12em;
+}
+
+.skip-link:focus {
+	top: 12px;
+	color: var(--white);
+}
+
 header {
 	display: flex;
-	justify-content: center;
+	justify-content: space-between;
 	align-items: center;
+	gap: 24px;
 	position: fixed;
 	width: 100%;
 	top: 0;
 	z-index: 1000;
 	height: var(--header-height);
+	padding: 0 clamp(20px, 3vw, 48px);
 	transition: background var(--transition-speed) ease,
 		box-shadow var(--transition-speed) ease;
 }
 
-/* Transparent state — over hero: just the centered links, no bar */
+/* Transparent state: over the homepage photo, before any scrolling. */
 header.nav-transparent {
 	background: transparent;
 	box-shadow: none;
 }
 
-/* Scrolled / solid state */
+/* Scrolled / solid state. No backdrop-filter here: it would turn the header
+   into the containing block for the fixed phone menu and trap the menu
+   inside the header. */
 header.nav-scrolled {
-	background: var(--cream);
-	box-shadow: 0 1px 0 var(--border);
+	background: rgba(255, 255, 255, 0.98);
+	box-shadow: 0 1px 0 var(--hairline);
 }
 
-/* Hamburger */
-.hamburger {
-	display: none;
-	flex-direction: column;
-	justify-content: space-around;
-	width: 30px;
-	height: 25px;
-	background: transparent;
-	border: none;
-	cursor: pointer;
-	padding: 0;
-	position: absolute;
-	right: 20px;
-	top: 50%;
-	transform: translateY(-50%);
-	z-index: 1010;
+/* The name, top left, links home. */
+.site-name {
+	padding: 12px 0;
+	font-family: var(--font-display);
+	font-size: 1.15rem;
+	font-weight: 500;
+	letter-spacing: 0.26em;
+	text-transform: uppercase;
+	white-space: nowrap;
+	color: var(--ink);
+	transition: color var(--transition-speed) ease, opacity var(--transition-speed) ease,
+		visibility 0s linear 0s;
 }
 
-.hamburger-line {
-	width: 30px;
-	height: 2px;
-	background-color: var(--navy);
-	transition: transform var(--transition-speed) ease,
-		opacity var(--transition-speed) ease,
-		background-color var(--transition-speed) ease;
+.site-name:hover,
+.site-name:focus {
+	color: var(--ink);
 }
 
-header.nav-transparent .hamburger-line {
-	background-color: var(--white);
+header.nav-transparent .site-name,
+header.nav-transparent .site-name:hover {
+	color: var(--white);
 }
 
-.hamburger.active .hamburger-line:nth-child(1) {
-	transform: translateY(11px) rotate(45deg);
+header nav {
+	display: flex;
+	align-items: center;
+	gap: clamp(18px, 2.6vw, 44px);
 }
 
-.hamburger.active .hamburger-line:nth-child(2) {
-	opacity: 0;
-}
-
-.hamburger.active .hamburger-line:nth-child(3) {
-	transform: translateY(-11px) rotate(-45deg);
-}
-
-/* Desktop nav links */
-nav ul {
+header nav ul {
 	list-style: none;
 	display: flex;
-	gap: clamp(28px, 5vw, 72px);
-	font-size: 0.8rem;
-	font-weight: 400;
-	letter-spacing: 0.08em;
+	gap: clamp(18px, 2.6vw, 44px);
 	margin: 0;
 	padding: 0;
+	font-size: 0.75rem;
+	font-weight: 500;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
 }
 
-nav li {
-	cursor: pointer;
-	padding: 10px 0;
-	margin: 0;
-}
-
-nav li a {
-	text-decoration: none;
-	color: var(--navy);
-	transition: color var(--transition-speed) ease;
-	display: inline-block;
-	padding: 5px 0;
+header nav li a {
 	position: relative;
+	display: inline-block;
+	padding: 14px 0;
+	color: var(--ink);
+	transition: color var(--transition-speed) ease;
+}
+
+header nav li a:hover,
+header nav li a:focus {
+	color: var(--ink);
 }
 
 header.nav-transparent nav li a {
-	color: rgba(255, 255, 255, 0.85);
-}
-
-nav li a::after {
-	content: "";
-	position: absolute;
-	width: 0;
-	height: 1px;
-	bottom: 0;
-	left: 0;
-	background-color: currentColor;
-	transition: width var(--transition-speed) ease;
-}
-
-nav li a:hover,
-nav li a:focus {
-	color: var(--blue);
-	background-color: transparent;
+	color: rgba(255, 255, 255, 0.9);
 }
 
 header.nav-transparent nav li a:hover,
@@ -253,41 +243,193 @@ header.nav-transparent nav li a:focus {
 	color: var(--white);
 }
 
-nav li a:hover::after,
-nav li a:focus::after {
-	width: 100%;
+/* Hairline that draws in under a link on hover. */
+header nav li a::after {
+	content: "";
+	position: absolute;
+	width: 0;
+	height: 1px;
+	bottom: 9px;
+	left: 0;
+	background-color: currentColor;
+	transition: width var(--transition-speed) ease;
 }
 
-nav li a:focus {
-	outline: none;
-	box-shadow: none;
+header nav li a:hover::after,
+header nav li a:focus-visible::after {
+	width: calc(100% - 0.2em);
 }
 
-/* ======== MOBILE NAV ======== */
+/* Inquire: the one outlined link in the header. */
+.nav-inquire {
+	padding: 11px 20px 11px calc(20px + 0.24em);
+	border: 1px solid var(--ink);
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: 0.24em;
+	text-transform: uppercase;
+	white-space: nowrap;
+	color: var(--ink);
+	transition: background 0.45s var(--ease), color 0.45s var(--ease),
+		border-color 0.45s var(--ease);
+}
+
+.nav-inquire:hover,
+.nav-inquire:active {
+	background: var(--ink);
+	color: var(--white);
+}
+
+header.nav-transparent .nav-inquire {
+	border-color: rgba(255, 255, 255, 0.75);
+	color: var(--white);
+}
+
+header.nav-transparent .nav-inquire:hover,
+header.nav-transparent .nav-inquire:active {
+	background: var(--white);
+	border-color: var(--white);
+	color: var(--ink);
+}
+
+/* Shown in the phone menu only. */
+.nav-instagram {
+	display: none;
+}
+
+/* Narrow computer and tablet screens: tighten so everything fits on one line. */
+@media (min-width: 769px) and (max-width: 900px) {
+	.site-name {
+		font-size: 1rem;
+		letter-spacing: 0.18em;
+	}
+
+	header nav,
+	header nav ul {
+		gap: 16px;
+	}
+
+	header nav ul {
+		letter-spacing: 0.14em;
+	}
+
+	.nav-inquire {
+		padding: 10px 14px 10px calc(14px + 0.18em);
+		letter-spacing: 0.18em;
+	}
+}
+
+/* Menu button (phones). Three lines slide together, then turn into an X, and
+   reverse when closing. All three lines share one resting spot in the exact
+   center of the button and are moved only with translate/rotate, so every
+   frame renders crisp and the X is perfectly symmetrical. */
+.hamburger {
+	display: none;
+	position: relative;
+	flex-shrink: 0;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	background: transparent;
+	border: none;
+	cursor: pointer;
+	z-index: 1010;
+}
+
+.hamburger-line {
+	position: absolute;
+	top: 21px; /* 2px line centered in the 44px button */
+	left: 10px;
+	width: 24px;
+	height: 2px;
+	border-radius: 1px;
+	background-color: var(--ink);
+	will-change: translate, rotate;
+	/* Closing: untwist first, then slide apart. */
+	transition: rotate 0.26s var(--ease), translate 0.26s var(--ease) 0.26s,
+		opacity 0.18s ease 0.26s, background-color var(--transition-speed) ease;
+}
+
+header.nav-transparent .hamburger-line {
+	background-color: var(--white);
+}
+
+.hamburger-line:nth-child(1) {
+	translate: 0 -7px;
+}
+
+.hamburger-line:nth-child(3) {
+	translate: 0 7px;
+}
+
+.hamburger.active .hamburger-line {
+	/* Opening: slide together first, then twist into the X. */
+	transition: translate 0.26s var(--ease), opacity 0.18s ease,
+		rotate 0.26s var(--ease) 0.26s, background-color var(--transition-speed) ease;
+}
+
+.hamburger.active .hamburger-line:nth-child(1),
+.hamburger.active .hamburger-line:nth-child(3) {
+	translate: 0 0;
+}
+
+.hamburger.active .hamburger-line:nth-child(1) {
+	rotate: 45deg;
+}
+
+.hamburger.active .hamburger-line:nth-child(2) {
+	opacity: 0;
+}
+
+.hamburger.active .hamburger-line:nth-child(3) {
+	rotate: -45deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.hamburger-line,
+	.hamburger.active .hamburger-line {
+		transition: none;
+	}
+}
+
+/* ======== PHONE MENU ======== */
+/* Every rule here is scoped to the header's menu. (Unscoped, it once hid the
+   footer's links on phones too.) */
 @media (max-width: 768px) {
-	:target::before {
-		height: var(--mobile-header-height);
-		margin-top: calc(-1 * var(--mobile-header-height));
+	[id][tabindex="-1"] {
+		scroll-margin-top: var(--mobile-header-height);
 	}
 
 	header {
 		height: var(--mobile-header-height);
+		padding: 0 8px 0 20px;
+	}
+
+	/* The homepage photo already carries the name, so the header's copy
+	   waits until the visitor scrolls. */
+	header.nav-transparent .site-name {
+		opacity: 0;
+		visibility: hidden;
+		transition: opacity var(--transition-speed) ease,
+			visibility 0s linear var(--transition-speed);
 	}
 
 	.hamburger {
-		display: flex;
+		display: block;
 	}
 
-	nav {
+	/* Full-screen white panel below the header bar. */
+	header nav {
 		position: fixed;
 		top: var(--mobile-header-height);
 		left: 0;
 		right: 0;
 		bottom: 0;
-		background-color: rgba(250, 248, 245, 0.98);
-		display: flex;
+		flex-direction: column;
 		justify-content: center;
-		align-items: center;
+		gap: 0;
+		padding: 24px 24px 48px;
+		background-color: var(--paper);
 		transform: translateY(-100%);
 		opacity: 0;
 		visibility: hidden;
@@ -298,7 +440,7 @@ nav li a:focus {
 		z-index: 999;
 	}
 
-	.nav-active {
+	header nav.nav-active {
 		transform: translateY(0);
 		opacity: 1;
 		visibility: visible;
@@ -307,46 +449,66 @@ nav li a:focus {
 			visibility 0s linear 0s;
 	}
 
-	nav ul {
+	header nav ul {
 		flex-direction: column;
 		align-items: center;
 		gap: 0;
-		margin: 0;
-		padding: 30px 0;
 		width: 100%;
-		text-transform: none;
-		letter-spacing: 0;
-		font-size: 1rem;
 	}
 
-	nav li {
+	header nav li {
 		width: 100%;
-		margin: 0;
-		padding: 0;
 		text-align: center;
 	}
 
-	nav li a {
+	header nav li a,
+	header nav li a:hover,
+	header nav li a:focus {
 		display: block;
-		padding: 18px 0;
-		margin: 0;
-		font-size: 1.3rem;
-		letter-spacing: 0.24em;
+		padding: 15px 0;
 		font-family: var(--font-display);
+		font-size: 1.3rem;
 		font-weight: 400;
-		width: 100%;
-		color: var(--navy);
-		text-transform: uppercase;
+		letter-spacing: 0.24em;
+		color: var(--ink);
 	}
 
-	nav li a::after {
+	header nav li a:active {
+		opacity: 0.55;
+	}
+
+	header nav li a::after {
 		display: none;
 	}
 
-	nav li a:hover,
-	nav li a:focus {
-		background-color: transparent;
-		color: var(--blue);
+	/* Inquire is the menu's one filled button. */
+	.nav-inquire,
+	.nav-inquire:hover {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 220px;
+		min-height: 52px;
+		margin-top: 28px;
+		background: var(--ink);
+		border-color: var(--ink);
+		color: var(--white);
+	}
+
+	.nav-instagram {
+		display: block;
+		margin-top: 28px;
+		padding: 12px;
+		font-size: 0.8rem;
+		letter-spacing: 0.14em;
+		color: var(--stone);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	header nav,
+	header nav.nav-active {
+		transition: none;
 	}
 }
 
@@ -368,20 +530,6 @@ nav li a:focus {
 	letter-spacing: 0.3em;
 	text-transform: uppercase;
 	color: var(--ivory);
-}
-
-@media (max-width: 640px) {
-	.footer-meta span {
-		display: block;
-	}
-
-	.footer-meta .footer-meta-dot {
-		display: none;
-	}
-
-	.footer-meta span + span + span {
-		margin-top: 8px;
-	}
 }
 
 .footer-icons {
@@ -478,15 +626,20 @@ nav li a:focus {
 	z-index: 0;
 }
 
+/* Shade at the top, behind the name in the sky, and at the bottom, behind the
+   phone buttons in the grass. The middle, where the faces and flowers are,
+   is left clear. */
 .hero-overlay {
 	position: absolute;
 	inset: 0;
 	z-index: 0;
 	background: linear-gradient(
 		to bottom,
-		rgba(16, 26, 40, 0.32) 0%,
-		rgba(16, 26, 40, 0.42) 55%,
-		rgba(16, 26, 40, 0.58) 100%
+		rgba(16, 26, 40, 0.5) 0%,
+		rgba(16, 26, 40, 0.22) 28%,
+		rgba(16, 26, 40, 0) 42%,
+		rgba(16, 26, 40, 0) 68%,
+		rgba(16, 26, 40, 0.55) 100%
 	);
 }
 
@@ -499,6 +652,12 @@ nav li a:focus {
 	padding: 0 24px;
 }
 
+/* The page's main heading: "Utah Wedding Florist" over "Shelby Floral". */
+.hero-title {
+	margin: 0;
+	font: inherit;
+}
+
 .hero-fade-in {
 	opacity: 0;
 	animation: heroFadeIn 0.8s ease forwards;
@@ -509,16 +668,27 @@ nav li a:focus {
 	to   { opacity: 1; transform: translateY(0); }
 }
 
+@media (prefers-reduced-motion: reduce) {
+	.hero-fade-in {
+		opacity: 1;
+		animation: none;
+	}
+}
+
 .hero-eyebrow {
-	margin: 0 0 28px;
+	display: block;
+	margin: 0 -0.32em 28px 0;
 	font-family: var(--font-body);
-	font-size: clamp(0.68rem, 1.4vw, 0.85rem);
+	font-size: clamp(0.75rem, 1.4vw, 0.85rem);
+	font-weight: 500;
 	letter-spacing: 0.32em;
 	text-transform: uppercase;
-	color: rgba(255, 255, 255, 0.85);
+	color: var(--white);
+	text-shadow: 0 0 16px rgba(16, 26, 40, 0.45);
 }
 
 .hero-headline {
+	display: block;
 	font-family: var(--font-display);
 	font-weight: 400;
 	font-size: clamp(2.6rem, 6.5vw, 6rem);
@@ -531,12 +701,14 @@ nav li a:focus {
 }
 
 .hero-tagline {
-	margin: 22px 0 0;
+	margin: 22px -0.32em 0 0;
 	font-family: var(--font-body);
-	font-size: clamp(0.68rem, 1.6vw, 0.9rem);
+	font-size: clamp(0.75rem, 1.6vw, 0.9rem);
+	font-weight: 500;
 	letter-spacing: 0.32em;
 	text-transform: uppercase;
-	color: rgba(255, 255, 255, 0.85);
+	color: var(--white);
+	text-shadow: 0 0 16px rgba(16, 26, 40, 0.45);
 }
 
 /* Two equal columns: both buttons take the width of the wider one. */
@@ -547,17 +719,20 @@ nav li a:focus {
 	margin-top: 44px;
 }
 
-/* Transparent outlined buttons in the tagline's spaced capitals; like every
-   button on the site, they fill with the deep hydrangea blue on hover/tap. */
+/* Transparent outlined buttons in the tagline's spaced capitals. */
 .hero-btn {
-	padding: 13px 30px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 48px;
+	padding: 0 30px 0 calc(30px + 0.26em);
 	background: transparent;
 	color: var(--white);
-	border: 1px solid rgba(255, 255, 255, 0.6);
+	border: 1px solid rgba(255, 255, 255, 0.7);
 	font-family: var(--font-body);
-	font-size: 0.68rem;
+	font-size: 0.75rem;
 	font-weight: 600;
-	letter-spacing: 0.3em;
+	letter-spacing: 0.26em;
 	text-transform: uppercase;
 	white-space: nowrap;
 	cursor: pointer;
@@ -565,113 +740,204 @@ nav li a:focus {
 	transition: background 0.4s ease, color 0.4s ease, border-color 0.4s ease;
 }
 
+.hero-btn:hover,
+.hero-btn:focus {
+	color: var(--white);
+}
+
+.hero-btn:hover,
+.hero-btn:active {
+	background: var(--white);
+	border-color: var(--white);
+	color: var(--ink);
+}
+
 .hero-btn:active {
 	transition-duration: 0.1s;
 }
 
-.hero-btn:focus {
-	outline: none;
-}
-
 .hero-btn:focus-visible {
-	outline: 1px solid var(--blue-light);
+	outline: 2px solid var(--white);
 	outline-offset: 4px;
 }
 
+/* ---- Phones: the name sits in the sky at the top and the buttons in the
+   grass at the bottom, so nothing covers the faces or the bouquets. ---- */
 @media (max-width: 768px) {
 	.hero {
 		min-height: 100svh;
+		align-items: stretch;
 	}
 
-	/* Trim the top of the photo on phones: make it 18% taller than the
-	   hero and shift it up so the extra is cut off above. */
+	/* Slightly enlarged and held to the top edge, which gives the name more
+	   sky; the extra is trimmed from the grass at the bottom. */
 	.hero-bg {
-		top: -18%;
-		height: 118%;
+		height: 110%;
+		object-position: center top;
 	}
-}
 
-/* On phones the name stays on one line, sized to the screen width. */
-@media (max-width: 640px) {
+	.hero-content {
+		justify-content: space-between;
+		width: 100%;
+		padding: var(--mobile-header-height) 20px 28px;
+	}
+
+	.hero-text {
+		padding-top: 1.5svh;
+	}
+
+	/* Sizes follow the screen's height so the name always fits above the heads. */
+	.hero-eyebrow {
+		margin-bottom: 1.6svh;
+	}
+
+	/* "Shelby" over "Floral" */
+	.hero-headline {
+		font-size: min(2.6rem, 5.6svh);
+		line-height: 1.12;
+		letter-spacing: 0.26em;
+		margin-right: -0.26em;
+	}
+
+	.hero-headline span {
+		display: block;
+	}
+
+	.hero-tagline {
+		margin-top: 1.6svh;
+	}
+
 	.hero-actions {
-		gap: 8px;
-		margin-top: 32px;
+		width: 100%;
+		max-width: 380px;
+		gap: 10px;
+		margin-top: 0;
 	}
 
 	.hero-btn {
-		padding: 9px 13px;
-		font-size: 0.54rem;
+		padding: 0 8px 0 calc(8px + 0.2em);
 		letter-spacing: 0.2em;
+		background: rgba(16, 26, 40, 0.18);
 	}
+}
 
+/* Small tablets have room for the name on one line. */
+@media (min-width: 600px) and (max-width: 768px) {
 	.hero-headline {
-		font-size: 8.3vw;
-		letter-spacing: 0.24em;
-		margin-right: -0.24em;
-		white-space: nowrap;
+		font-size: min(3.4rem, 6.4svh);
+	}
+
+	.hero-headline span {
+		display: inline;
 	}
 }
 
-/* ======== STATS BAR ======== */
-.stats-bar {
-	display: flex;
-	justify-content: center;
-	background: var(--french);
-	padding: 48px 5%;
-}
-
-.stat-item {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	padding: 0 52px;
-	position: relative;
-}
-
-.stat-item + .stat-item::before {
-	content: "";
-	position: absolute;
-	left: 0;
-	top: 50%;
-	transform: translateY(-50%);
-	height: 38px;
-	width: 1px;
-	background: rgba(255, 255, 255, 0.12);
-}
-
-.stat-number {
-	font-family: var(--font-display);
-	font-size: clamp(2rem, 4vw, 3rem);
-	font-weight: 300;
-	color: var(--white);
-	line-height: 1;
-	letter-spacing: 0.02em;
-}
-
-.stat-label {
-	font-size: 0.68rem;
-	letter-spacing: 0.22em;
-	text-transform: uppercase;
-	color: rgba(255, 255, 255, 0.85);
-	margin-top: 8px;
-	font-weight: 500;
-	font-family: var(--font-body);
-}
-
-@media (max-width: 768px) {
-	.stats-bar {
-		padding: 36px 16px;
-		flex-wrap: wrap;
-		gap: 28px 0;
+/* ---- Upright tablets: everything sits in the sky above the faces ---- */
+@media (min-width: 769px) {
+	.hero {
+		align-items: flex-start;
+		/* Tracks where the faces land in the cover-scaled photo (object-position
+		   26%), so the buttons sit just above the heads at any screen size. */
+		padding-top: max(90px, calc(14.25vw + 26vh - 295px));
+		box-sizing: border-box;
 	}
 
-	.stat-item {
-		padding: 0 24px;
-		width: 50%;
+	.hero-bg {
+		object-position: center 26%;
+	}
+}
+
+/* ---- Computer screens: split, name left, photo right ----
+   The photo is tall and narrow, so stretched across a wide screen only a band
+   of sky and faces fit. In the right-hand panel it shows the faces, bouquets
+   and dress at every screen size. Upright tablets and phones keep the
+   full-screen photo. */
+@media (min-width: 769px) and (orientation: landscape) {
+	.hero {
+		justify-content: flex-start;
+		align-items: center;
+		/* Center the name in the space below the header. */
+		padding-top: var(--header-height);
+		background: var(--linen);
 	}
 
-	.stat-item + .stat-item::before {
+	.hero-bg {
+		left: auto;
+		right: 0;
+		width: 56%;
+		object-position: center 55%;
+	}
+
+	.hero-overlay {
 		display: none;
+	}
+
+	.hero-content {
+		position: relative;
+		z-index: 1;
+		width: 44%;
+		padding: 0 clamp(24px, 4vw, 72px);
+		box-sizing: border-box;
+	}
+
+	.hero-eyebrow,
+	.hero-tagline {
+		color: var(--stone);
+		text-shadow: none;
+	}
+
+	/* "Shelby" over "Floral" */
+	.hero-headline {
+		font-size: clamp(2.8rem, 5vw, 7rem);
+		line-height: 1.12;
+		color: var(--ink);
+	}
+
+	.hero-headline span {
+		display: block;
+	}
+
+	.hero-btn,
+	.hero-btn:focus {
+		border-color: var(--ink);
+		color: var(--ink);
+	}
+
+	.hero-btn:hover,
+	.hero-btn:active {
+		background: var(--ink);
+		border-color: var(--ink);
+		color: var(--white);
+	}
+
+	.hero-btn:focus-visible {
+		outline-color: var(--ink);
+	}
+
+	/* The menu spans both halves, so it sits on a white bar from the start. */
+	header.nav-transparent {
+		background: rgba(255, 255, 255, 0.98);
+		box-shadow: 0 1px 0 var(--hairline);
+	}
+
+	header.nav-transparent .site-name,
+	header.nav-transparent .site-name:hover,
+	header.nav-transparent nav li a,
+	header.nav-transparent nav li a:hover,
+	header.nav-transparent nav li a:focus,
+	header.nav-transparent .nav-inquire {
+		color: var(--ink);
+	}
+
+	header.nav-transparent .nav-inquire {
+		border-color: var(--ink);
+	}
+
+	header.nav-transparent .nav-inquire:hover,
+	header.nav-transparent .nav-inquire:active {
+		background: var(--ink);
+		border-color: var(--ink);
+		color: var(--white);
 	}
 }
 
@@ -711,13 +977,15 @@ nav li a:focus {
 }
 
 /* ======== SCROLL REVEAL ======== */
-.reveal {
+/* The "js" class is set by a one-line script in public/index.html, so
+   without scripts nothing is left hidden. */
+.js .reveal {
 	opacity: 0;
 	transform: translateY(30px);
 	transition: opacity 0.75s ease, transform 0.75s ease;
 }
 
-.reveal.is-visible {
+.js .reveal.is-visible {
 	opacity: 1;
 	transform: none;
 }
@@ -752,6 +1020,10 @@ nav li a:focus {
 	margin: 0;
 }
 
+.masonry {
+	width: 100%;
+}
+
 /* Columns are built in Gallery.js so photos fill row by row. */
 .masonry-grid {
 	display: flex;
@@ -780,16 +1052,32 @@ nav li a:focus {
 	appearance: none;
 }
 
+/* Gallery.js lays the grid out in three columns and in two; only the one
+   that fits the screen is shown. */
+.masonry-grid--2 {
+	display: none;
+}
+
+@media (max-width: 900px) {
+	.masonry-grid--3 {
+		display: none;
+	}
+
+	.masonry-grid--2 {
+		display: flex;
+	}
+}
+
 .masonry-item img {
 	width: 100%;
 	height: auto;
 	display: block;
-	opacity: 0;
 	transition: opacity 0.4s ease, transform 0.55s ease;
 }
 
-.masonry-item img.loaded {
-	opacity: 1;
+/* Set by Gallery.js on photos still downloading, so they fade in. */
+.masonry-item img.is-loading {
+	opacity: 0;
 }
 
 .masonry-item:hover img {
@@ -846,7 +1134,7 @@ nav li a:focus {
 	position: fixed;
 	inset: 0;
 	z-index: 2000;
-	background: rgba(20, 17, 13, 0.94);
+	background: rgba(20, 17, 13, 0.985);
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -933,22 +1221,29 @@ nav li a:focus {
 	transform: translateX(-50%);
 	color: rgba(255, 255, 255, 0.65);
 	font-family: var(--font-body);
-	font-size: 0.72rem;
+	font-size: 0.75rem;
 	letter-spacing: 0.14em;
 }
 
 @media (max-width: 640px) {
+	.lightbox-overlay {
+		padding: 64px 0;
+	}
+
+	.lightbox-image {
+		max-width: 100vw;
+		max-height: 100%;
+	}
+
 	.lightbox-close {
-		top: 12px;
-		right: 12px;
-		width: 40px;
-		height: 40px;
-		font-size: 26px;
+		top: 10px;
+		right: 10px;
+		font-size: 28px;
 	}
 
 	.lightbox-nav {
-		width: 40px;
-		height: 40px;
+		width: 44px;
+		height: 44px;
 		font-size: 24px;
 	}
 
@@ -961,12 +1256,14 @@ nav li a:focus {
 	}
 }
 
-@media (prefers-reduced-motion: reduce) {
-	.faq-answer-wrapper,
-	.faq-question::after {
-		transition: none;
+/* Touch screens swipe between photos, so the arrows stay off the picture. */
+@media (hover: none) and (pointer: coarse) {
+	.lightbox-nav {
+		display: none;
 	}
+}
 
+@media (prefers-reduced-motion: reduce) {
 	.lightbox-overlay {
 		animation: none;
 		opacity: 1;
@@ -1073,6 +1370,13 @@ nav li a:focus {
 @media (max-width: 768px) {
 	.faq-container {
 		padding: 70px 24px 60px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.faq-answer-wrapper,
+	.faq-question::after {
+		transition: none;
 	}
 }
 
@@ -1305,357 +1609,6 @@ nav li a:focus {
 	color: var(--blue);
 }
 
-/* ======== PARTNERSHIPS / MEDIA KIT ======== */
-.partnerships-page {
-	background: var(--white);
-}
-
-.partnerships-container {
-	width: 100%;
-	max-width: 820px;
-	margin: 0 auto;
-	padding: 64px 5%;
-	display: flex;
-	flex-direction: column;
-	gap: 48px;
-	box-sizing: border-box;
-	text-align: left;
-}
-
-.partnerships-page .page-nav {
-	padding: 20px 5% 0;
-	box-sizing: border-box;
-}
-
-.partnerships-page .back-link {
-	font-size: 0.95rem;
-}
-
-.partnerships-masthead {
-	display: grid;
-	grid-template-columns: 1.1fr 1fr;
-	min-height: 460px;
-}
-
-.partnerships-header {
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	align-items: flex-start;
-	gap: 16px;
-	width: 100%;
-	box-sizing: border-box;
-	padding: 56px 6% 56px 5%;
-	background: var(--ivory);
-}
-
-.partnerships-masthead-image {
-	overflow: hidden;
-	position: relative;
-}
-
-.partnerships-masthead-image img {
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
-	display: block;
-}
-
-.partnerships-title {
-	font-family: var(--font-display);
-	font-size: clamp(2.2rem, 5vw, 4rem);
-	font-weight: 400;
-	letter-spacing: 0.24em;
-	text-transform: uppercase;
-	color: var(--navy);
-	margin: 0;
-	line-height: 1.1;
-}
-
-.partnerships-role {
-	font-family: var(--font-display);
-	font-style: italic;
-	font-size: 1.15rem;
-	font-weight: 400;
-	color: var(--blue-dark);
-	margin: 0;
-}
-
-.partnerships-handles {
-	font-family: var(--font-body);
-	font-size: 0.85rem;
-	letter-spacing: 0.02em;
-	color: var(--slate);
-	margin: 0;
-}
-
-.partnerships-handles-dot {
-	margin: 0 10px;
-	color: var(--muted);
-}
-
-.partnerships-btn {
-	display: inline-block;
-	padding: 14px 36px;
-	margin-top: 8px;
-	background: transparent;
-	color: var(--navy);
-	border: 1px solid var(--navy);
-	font-family: var(--font-body);
-	font-size: 0.72rem;
-	letter-spacing: 0.26em;
-	text-transform: uppercase;
-	font-weight: 500;
-	cursor: pointer;
-	text-decoration: none;
-	transition: background var(--transition-speed) ease,
-		border-color var(--transition-speed) ease;
-}
-
-.partnerships-btn:hover,
-.partnerships-btn:active {
-	background: var(--blue-dark);
-	border-color: var(--blue-dark);
-	color: var(--ivory);
-}
-
-.partnerships-btn:focus-visible {
-	outline: 2px solid var(--blue);
-	outline-offset: 3px;
-}
-
-.partnerships-intro {
-	font-family: var(--font-body);
-	font-size: 1.05rem;
-	line-height: 1.85;
-	color: var(--slate);
-	font-weight: 400;
-	margin: 0;
-	max-width: 680px;
-}
-
-.partnerships-featured,
-.partnerships-why {
-	width: 100%;
-	box-sizing: border-box;
-}
-
-.partnerships-featured {
-	border: 1px solid var(--border);
-	background: var(--cream);
-	padding: 28px 32px;
-}
-
-.partnerships-featured-outlet {
-	font-family: var(--font-display);
-	font-size: 1.6rem;
-	font-weight: 400;
-	color: var(--navy);
-	margin: 0 0 8px 0;
-}
-
-.partnerships-featured-desc {
-	font-family: var(--font-body);
-	font-size: 0.95rem;
-	line-height: 1.7;
-	color: var(--slate);
-	margin: 0;
-	font-weight: 400;
-}
-
-.partnerships-why {
-	border-left: 3px solid var(--blue);
-	padding: 4px 0 4px 28px;
-}
-
-.partnerships-why-headline {
-	font-family: var(--font-display);
-	font-size: clamp(1.4rem, 3vw, 1.85rem);
-	font-weight: 400;
-	color: var(--navy);
-	margin: 0 0 12px 0;
-	line-height: 1.3;
-}
-
-.partnerships-why-body {
-	font-family: var(--font-body);
-	font-size: 0.98rem;
-	line-height: 1.85;
-	color: var(--slate);
-	font-weight: 400;
-	margin: 0;
-}
-
-.partnerships-columns {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 48px;
-	width: 100%;
-}
-
-.partnerships-column {
-	width: 100%;
-}
-
-.partnerships-content-fits {
-	width: 100%;
-}
-
-.partnerships-column-title {
-	font-family: var(--font-display);
-	font-size: 1.3rem;
-	font-weight: 400;
-	color: var(--navy);
-	margin: 0 0 20px 0;
-}
-
-.partnerships-list {
-	list-style: none;
-	margin: 0;
-	padding: 0;
-	display: flex;
-	flex-direction: column;
-	gap: 14px;
-}
-
-.partnerships-list li {
-	position: relative;
-	padding-left: 24px;
-	font-family: var(--font-body);
-	font-size: 0.95rem;
-	line-height: 1.6;
-	color: var(--slate);
-	font-weight: 400;
-}
-
-.partnerships-list li::before {
-	content: "";
-	position: absolute;
-	left: 0;
-	top: 0.7em;
-	width: 10px;
-	height: 1px;
-	background: var(--blue);
-}
-
-.partnerships-tags {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 10px;
-}
-
-.partnerships-tag {
-	display: inline-block;
-	padding: 9px 16px;
-	border: 1px solid var(--border);
-	color: var(--slate);
-	font-family: var(--font-body);
-	font-size: 0.72rem;
-	letter-spacing: 0.1em;
-	text-transform: uppercase;
-	font-weight: 500;
-}
-
-.partnerships-closer {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	text-align: center;
-	gap: 16px;
-	border-top: 1px solid var(--border);
-	padding: 64px 5% 96px;
-}
-
-.partnerships-closer-headline {
-	font-family: var(--font-display);
-	font-size: clamp(1.9rem, 4vw, 2.75rem);
-	font-weight: 300;
-	color: var(--navy);
-	margin: 0;
-}
-
-.partnerships-closer-email {
-	margin-top: 4px;
-}
-
-.partnerships-closer-website {
-	font-family: var(--font-body);
-	font-size: 0.85rem;
-	color: var(--slate);
-	letter-spacing: 0.02em;
-}
-
-@media screen and (max-width: 768px) {
-	.partnerships-masthead {
-		grid-template-columns: 1fr;
-		min-height: 0;
-	}
-
-	.partnerships-header {
-		padding: 40px 24px;
-	}
-
-	.partnerships-masthead-image {
-		height: 340px;
-	}
-
-	.partnerships-masthead-image img {
-		object-position: center 20%;
-	}
-
-	.partnerships-container {
-		padding: 48px 24px;
-		gap: 36px;
-	}
-
-	.partnerships-columns {
-		grid-template-columns: 1fr;
-		gap: 36px;
-	}
-
-	.partnerships-featured {
-		padding: 24px 22px;
-	}
-
-	.partnerships-why {
-		padding-left: 20px;
-	}
-
-	.partnerships-closer {
-		padding: 48px 24px 72px;
-	}
-}
-
-@media screen and (max-width: 480px) {
-	.partnerships-header {
-		padding: 32px 20px;
-	}
-
-	.partnerships-masthead-image {
-		height: 280px;
-	}
-
-	.partnerships-masthead-image img {
-		object-position: center 20%;
-	}
-
-	.partnerships-container {
-		padding: 40px 20px;
-	}
-
-	.partnerships-stats .stat-item {
-		width: 100%;
-		padding: 4px 24px;
-	}
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.partnerships-page * {
-		transition-duration: 0.01ms !important;
-		animation-duration: 0.01ms !important;
-	}
-}
-
 /* ======== PRINT ======== */
 @media print {
 	header,
@@ -1665,7 +1618,6 @@ nav li a:focus {
 	.submit-button,
 	.portfolio-button,
 	.testimonials-button,
-	.partnerships-download-btn,
 	.back-link,
 	.lightbox-overlay {
 		display: none !important;
@@ -1703,146 +1655,5 @@ nav li a:focus {
 	@page {
 		size: letter;
 		margin: 0.5in;
-	}
-
-	/* Media kit: everything renders as vector text on one to two
-	   letter-size pages, no raster capture involved. */
-	.partnerships-page {
-		-webkit-print-color-adjust: exact;
-		print-color-adjust: exact;
-		padding-top: 0 !important;
-	}
-
-	.partnerships-page .page-nav {
-		display: none !important;
-	}
-
-	.partnerships-container {
-		max-width: 100% !important;
-		width: 100% !important;
-		padding: 0 !important;
-		gap: 10pt !important;
-	}
-
-	.partnerships-masthead {
-		grid-template-columns: 1fr !important;
-		min-height: 0 !important;
-		margin-bottom: 8pt;
-	}
-
-	.partnerships-masthead-image {
-		display: none !important;
-	}
-
-	.partnerships-header {
-		gap: 5pt;
-		padding: 0 !important;
-		background: transparent !important;
-	}
-
-	.partnerships-title {
-		font-size: 24pt;
-	}
-
-	.partnerships-role {
-		font-size: 11pt;
-	}
-
-	.partnerships-handles,
-	.partnerships-intro,
-	.partnerships-featured-desc,
-	.partnerships-why-body,
-	.partnerships-list li {
-		font-size: 9.5pt;
-		line-height: 1.38;
-	}
-
-	.partnerships-intro {
-		max-width: 100%;
-	}
-
-	.stats-bar.partnerships-stats {
-		padding: 7pt 0;
-		margin: 7pt 0;
-		background: var(--french) !important;
-	}
-
-	.partnerships-stats .stat-number {
-		font-size: 18pt;
-	}
-
-	.partnerships-stats .stat-label {
-		font-size: 6.5pt;
-	}
-
-	.partnerships-stats .stat-item {
-		padding: 0 18pt;
-	}
-
-	.partnerships-featured {
-		background: var(--cream) !important;
-		border-color: var(--border) !important;
-		padding: 7pt 14pt;
-	}
-
-	.partnerships-featured-outlet {
-		font-size: 12.5pt;
-		margin-bottom: 3pt;
-	}
-
-	.partnerships-why {
-		border-left-color: var(--blue) !important;
-		padding: 1pt 0 1pt 14pt;
-	}
-
-	.partnerships-why-headline {
-		font-size: 13pt;
-		margin-bottom: 4pt;
-	}
-
-	.partnerships-columns {
-		gap: 24pt;
-	}
-
-	.partnerships-column-title {
-		font-size: 10.5pt;
-		margin-bottom: 5pt;
-	}
-
-	.partnerships-list {
-		gap: 3pt;
-	}
-
-	.partnerships-tag {
-		border-color: var(--border) !important;
-		padding: 4pt 9pt;
-		font-size: 8pt;
-	}
-
-	.partnerships-closer {
-		border-top-color: var(--border) !important;
-		padding: 10pt 0 0;
-		gap: 4pt;
-	}
-
-	.partnerships-closer-headline {
-		font-size: 14pt;
-	}
-
-	.partnerships-btn.partnerships-closer-email {
-		background: var(--blue) !important;
-		color: var(--white) !important;
-		padding: 6pt 18pt;
-		font-size: 8.5pt;
-		text-decoration: none;
-	}
-
-	.partnerships-header,
-	.partnerships-featured,
-	.partnerships-why,
-	.partnerships-column,
-	.partnerships-content-fits,
-	.partnerships-closer {
-		page-break-inside: avoid;
 	}
 }

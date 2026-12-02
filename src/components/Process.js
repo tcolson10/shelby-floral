@@ -6,8 +6,8 @@ function Process() {
 	return (
 		<section className="lx-section lx-process">
 			<div className="lx-head reveal">
-				<span className="section-eyebrow">The Experience</span>
-				<h2 className="section-heading">How It Works</h2>
+				<span className="section-eyebrow">The Process</span>
+				<h2 className="section-heading">How We&apos;ll Work Together</h2>
 			</div>
 			<ol className="lx-steps">
 				{processSteps.map((step, i) => (

@@ -8,17 +8,19 @@ const ADVANCE_MS = 7000;
 function Testimonials() {
 	const [current, setCurrent] = useState(0);
 	const [paused, setPaused] = useState(false);
+	// Set with the pause button; stays until pressed again.
+	const [stopped, setStopped] = useState(false);
 
 	useEffect(() => {
 		// Hold still while someone is reading (hovering or focused inside),
 		// and never auto-advance for visitors who ask for reduced motion.
 		const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-		if (paused || reduceMotion) return;
+		if (paused || stopped || reduceMotion) return;
 		const timer = setInterval(() => {
 			setCurrent((c) => (c + 1) % testimonialsData.length);
 		}, ADVANCE_MS);
 		return () => clearInterval(timer);
-	}, [current, paused]);
+	}, [current, paused, stopped]);
 
 	const prev = () =>
 		setCurrent((c) => (c - 1 + testimonialsData.length) % testimonialsData.length);
@@ -39,7 +41,7 @@ function Testimonials() {
 			<div className="lx-band-wash" />
 			<div className="lx-band-inner">
 				<span className="lx-band-label">Kind Words</span>
-				<div className="lx-quotes" aria-live={paused ? "polite" : "off"}>
+				<div className="lx-quotes" aria-live={paused || stopped ? "polite" : "off"}>
 					{testimonialsData.map((t, i) => (
 						<figure
 							key={t.name}
@@ -62,6 +64,14 @@ function Testimonials() {
 						&#8594;
 					</button>
 				</div>
+				<button
+					type="button"
+					className="lx-quote-pause"
+					onClick={() => setStopped(!stopped)}
+					aria-pressed={stopped}
+				>
+					{stopped ? "Play" : "Pause"}
+				</button>
 				<Link to="/full-testimonials" className="lx-btn lx-btn--light">
 					Read All Reviews
 				</Link>
