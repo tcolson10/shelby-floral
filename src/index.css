@@ -449,9 +449,12 @@ nav li a:focus {
 }
 
 /* ======== HERO ======== */
+/* Sized to the large viewport (lvh: screen height with the phone's address
+   bar hidden), which stays the same while the bar collapses during scroll. */
 .hero {
 	position: relative;
 	height: 100vh;
+	height: 100lvh;
 	min-height: 600px;
 	display: flex;
 	align-items: center;
@@ -460,34 +463,22 @@ nav li a:focus {
 	overflow: hidden;
 }
 
-/* Parallax: the photo (and its dark overlay) is fixed to the screen while the
-   text and the rest of the page scroll over it. The hero's clip-path clips
-   fixed children, so the photo only shows inside the hero. */
-.hero {
-	clip-path: inset(0);
-}
-
-/* Sized to the large viewport (lvh: screen height with the phone's address
-   bar hidden) so the fixed photo doesn't re-zoom when the bar collapses. */
+/* The photo scrolls with the page. Pinned to the screen (position: fixed), it
+   re-sized and jumped on phones when the address bar collapsed. */
 .hero-bg {
-	position: fixed;
+	position: absolute;
 	top: 0;
 	left: 0;
 	width: 100%;
-	height: 100vh;
-	height: 100lvh;
+	height: 100%;
 	object-fit: cover;
 	object-position: center 38%;
 	z-index: 0;
 }
 
 .hero-overlay {
-	position: fixed;
-	top: 0;
-	left: 0;
-	width: 100%;
-	height: 100vh;
-	height: 100lvh;
+	position: absolute;
+	inset: 0;
 	z-index: 0;
 	background: linear-gradient(
 		to bottom,
@@ -591,12 +582,10 @@ nav li a:focus {
 	}
 
 	/* Trim the top of the photo on phones: make it 18% taller than the
-	   screen and shift it up so the extra is cut off above. */
+	   hero and shift it up so the extra is cut off above. */
 	.hero-bg {
-		top: -18vh;
-		top: -18lvh;
-		height: 118vh;
-		height: 118lvh;
+		top: -18%;
+		height: 118%;
 	}
 }
 

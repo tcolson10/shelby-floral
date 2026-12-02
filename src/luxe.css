@@ -1083,11 +1083,7 @@ nav li a:focus {
 		background: var(--linen);
 	}
 
-	/* Scrolls with the page here. Pinned, it would slide under the rising
-	   section below and leave only sky and heads showing. */
 	.hero-bg {
-		position: absolute;
-		height: 100%;
 		left: auto;
 		right: 0;
 		width: 56%;
