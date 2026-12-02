@@ -17,8 +17,8 @@ npm run build    # production build in build/
 | --- | --- |
 | Gallery photos and their descriptions | `src/data/images.js` |
 | Reviews | `src/data/testimonials.js` (real client words only) |
-| Bio, process steps, FAQ, inquiry form choices (services, how they found Shelby) | `src/data/siteContent.js` |
-| Page titles and descriptions, booking year, PEOPLE link, email, Instagram | `src/data/site.js` |
+| Bio, process steps, FAQ | `src/data/siteContent.js` |
+| Page titles and descriptions, PEOPLE link, email | `src/data/site.js` |
 | Colors | variables at the top of `src/index.css` and `src/luxe.css` |
 | Fonts | files in `public/fonts/`, declared in `public/index.html` |
 | Contact form destination | `FORM_ENDPOINT` in `src/components/Contact.js` (Formspree) |

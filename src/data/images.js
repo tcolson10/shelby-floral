@@ -60,34 +60,30 @@ const images = {
 	"band-hydrangea.jpg": { w: 2400, h: 3360, alt: "" },
 	"hero-bridesmaids.jpg": { w: 2400, h: 3600, alt: "Bride with bridesmaids in black gowns holding white bouquets against a blue mountain sky" },
 	"shelby-about.jpg": { w: 1067, h: 1600, alt: "Shelby trimming white roses among white vases on the studio floor" },
-	"IMG_8989.JPG": { w: 733, h: 1100, alt: "Shelby seated on a blush sofa holding white flowers" },
-};
+	};
 
-// Homepage preview, in reading order: left to right, row by row. Grouped by
-// palette (mountain blush, white and green, peach, then burgundy and red) so
-// neighbouring photos sit well together. None of these repeat the hero or
-// the photo bands.
+// Homepage preview, in reading order: left to right, row by row.
 const homeGallery = [
-	"IMG_7633.jpg",
-	"IMG_7623.jpg",
-	"IMG_4486.jpg",
-	"IMG_7686.jpg",
-	"IMG_7670.jpg",
-	"IMG_7678.jpg",
 	"IMG_8790.jpg",
+	"IMG_7633.jpg",
+	"IMG_4486.jpg",
+	"IMG_5167.jpg",
 	"9F174CF3-66EE-4E7F-A50D-5F61FF8BD789.jpeg",
+	"IMG_7623.jpg",
+	"IMG_7686.jpg",
+	"69E94533-5E79-4BEE-8264-76315704CB4E.jpeg",
+	"IMG_6983.jpg",
+	"IMG_7670.jpg",
 	"IMG_0597.jpeg",
 	"IMG_1708.jpg",
-	"IMG_6983.jpg",
-	"69E94533-5E79-4BEE-8264-76315704CB4E.jpeg",
+	"IMG_7678.jpg",
+	"IMG_7683.jpg",
 ];
 
 // /full-portfolio page, in display order.
 const fullGallery = [
 	// Same photos, same order as the homepage preview, so the top matches.
 	...homeGallery,
-	"IMG_5167.jpg",
-	"IMG_7683.jpg",
 	"IMG_9534.jpg",
 	"IMG_7666.jpg",
 	"IMG_7675.jpg",

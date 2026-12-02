@@ -1,66 +1,43 @@
-// Homepage copy for the About, Process and FAQ sections, and the choices
-// offered in the inquiry form.
-import { BOOKING_YEAR } from "./site";
+// Homepage copy for the About, Process and FAQ sections.
 
 export const bio = {
 	image: "shelby-about.jpg",
 	paragraphs: [
-		"I got my start at a small flower shop, where I trained as a designer and fell in love with floral design. I've been creating ever since, and I take pride in every detail.",
-		"One of my favorite parts of what I do is getting to know my couples. Every wedding begins with the place, the colors and how you want the day to feel, and the flowers are designed around that.",
+		"I absolutely love everything flowers! I got my start at the cutest little flower shop, where I trained as a designer and fell in love with floral design. I've been creating ever since, taking pride in every little detail!",
+		"One of my favorite parts of what I do is getting to know my couples and bringing their wedding visions to life. I love creating flowers that feel personal to you and add beauty to your special day, becoming memories you'll cherish in photos for years to come!",
 	],
 };
 
 export const processSteps = [
 	{
 		title: "Inquire",
-		body: "Send a note with your date, your venue and what you're picturing. I'll be in touch within 48 hours.",
+		body: "Tell us about your day using the form below. We'll be in touch within 48 hours.",
 	},
 	{
 		title: "Design",
-		body: "We talk through your vision, colors and inspiration, then I put together a custom proposal for your florals.",
+		body: "We talk through your vision, colors and inspiration, then put together a custom proposal for your florals.",
 	},
 	{
-		title: "Wedding Day",
-		body: "We deliver, set up and style everything on site, so your flowers are one less thing to think about.",
+		title: "Celebrate",
+		body: "We bring it all to life so your flowers are one less thing to think about on your day.",
 	},
 ];
 
 export const faqs = [
 	{
 		q: "How does pricing work?",
-		a: "Every wedding is quoted individually, based on the season, the scale of the design and what's in bloom. Share your floral budget when you inquire and I'll tell you honestly what's possible within it.",
+		a: "We talk through your vision, colors and inspiration, then put together a custom proposal for your florals.",
 	},
 	{
 		q: "Do you only do weddings?",
-		a: "Weddings are the heart of what I do. I also design for other events, so send a note and tell me what you're planning.",
+		a: "We specialize in weddings and events.",
 	},
 	{
 		q: "How do I secure my date?",
-		a: `A signed contract and a deposit reserve your date. The deposit is applied toward your total investment. Dates for ${BOOKING_YEAR} are filling up, so earlier is better.`,
+		a: "To secure your date, a signed contract and deposit are required. The deposit is applied toward your total investment and officially reserves your date with Shelby Floral. Dates are filling up quickly for 2027!",
 	},
 	{
 		q: "Do you handle delivery, setup, and breakdown?",
 		a: "Yes. Shelby Floral handles delivery, full setup and optional breakdown and repurposing.",
 	},
-];
-
-// Inquiry form: "What would you like designed?"
-export const serviceOptions = [
-	"Bouquets & personal flowers",
-	"Ceremony",
-	"Reception",
-	"Installations",
-	"Full wedding florals",
-	"An event other than a wedding",
-];
-
-// Inquiry form: "How did you find me?"
-export const referralSources = [
-	"Instagram",
-	"TikTok",
-	"Planner or venue",
-	"Friend or past client",
-	"Google",
-	"PEOPLE feature",
-	"Other",
 ];

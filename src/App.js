@@ -3,13 +3,11 @@ import { Routes, Route, Link, useNavigate, useLocation, useNavigationType } from
 import LandingPage from "./components/LandingPage";
 import PortfolioFull from "./components/PortfolioFull";
 import TestimonialsFull from "./components/TestimonialsFull";
-import Privacy from "./components/Privacy";
 import NotFound from "./components/NotFound";
-import { startAnalytics, trackPageView, rememberFirstTouch } from "./analytics";
+import { startAnalytics, trackPageView } from "./analytics";
 import {
 	SITE_URL,
 	CONTACT_EMAIL,
-	INSTAGRAM,
 	TIKTOK_URL,
 	PAGES,
 	NOT_FOUND,
@@ -22,12 +20,14 @@ import {
 // entry, so Back returns visitors to exactly where they were.
 const savedScroll = new Map();
 
-// Homepage sections, in page order. Each links to /#name.
+// Menu links. "" is the top of the homepage; the others are homepage
+// sections, linked as /#portfolio, /#about…
 const NAV_ITEMS = [
+	["", "Home"],
 	["portfolio", "Portfolio"],
 	["about", "About"],
 	["testimonials", "Testimonials"],
-	["process", "Process"],
+	["contact", "Contact"],
 	["faq", "FAQ"],
 ];
 
@@ -53,7 +53,6 @@ function App() {
 
 	// Google Analytics waits until the page has finished loading.
 	useEffect(() => {
-		rememberFirstTouch();
 		let timer;
 		const start = () => {
 			timer = setTimeout(startAnalytics, 1500);
@@ -242,9 +241,6 @@ function App() {
 				Skip to content
 			</a>
 			<header className={navTransparent ? "nav-transparent" : "nav-scrolled"}>
-				<Link to="/" className="site-name" onClick={closeMenu}>
-					Shelby Floral
-				</Link>
 				<button
 					className={`hamburger ${isMenuOpen ? "active" : ""}`}
 					onClick={() => setIsMenuOpen(!isMenuOpen)}
@@ -259,19 +255,15 @@ function App() {
 				<nav id="site-menu" className={isMenuOpen ? "nav-active" : ""} aria-label="Main">
 					<ul>
 						{NAV_ITEMS.map(([section, label]) => (
-							<li key={section}>
-								<Link to={`/#${section}`} onClick={closeMenu}>
+							<li key={label}>
+								{/* The link itself moves the page; the click only closes the
+								    menu. (Doing both made Back need two presses.) */}
+								<Link to={section ? `/#${section}` : "/"} onClick={closeMenu}>
 									{label}
 								</Link>
 							</li>
 						))}
 					</ul>
-					<Link to="/#contact" className="nav-inquire" onClick={closeMenu}>
-						Inquire
-					</Link>
-					<a className="nav-instagram" href={INSTAGRAM.url} target="_blank" rel="noopener noreferrer">
-						{INSTAGRAM.handle}
-					</a>
 				</nav>
 			</header>
 			<main id="main" ref={mainRef} tabIndex={-1}>
@@ -280,7 +272,6 @@ function App() {
 					<Route path="/" element={<LandingPage />} />
 					<Route path="/full-portfolio" element={<PortfolioFull />} />
 					<Route path="/full-testimonials" element={<TestimonialsFull />} />
-					<Route path="/privacy" element={<Privacy />} />
 					<Route path="*" element={<NotFound />} />
 				</Routes>
 			</main>
@@ -288,16 +279,15 @@ function App() {
 				<p className="footer-name">Shelby Floral</p>
 				<p className="footer-tagline">Wedding &amp; Event Florals · Utah</p>
 				<nav className="footer-nav" aria-label="Footer">
-					{NAV_ITEMS.map(([section, label]) => (
+					{NAV_ITEMS.filter(([section]) => section).map(([section, label]) => (
 						<Link key={section} to={`/#${section}`}>
 							{label}
 						</Link>
 					))}
-					<Link to="/#contact">Inquire</Link>
 				</nav>
 				<div className="footer-icons">
 					<a
-						href={INSTAGRAM.url}
+						href="https://www.instagram.com/shelbyfloral/"
 						target="_blank"
 						rel="noopener noreferrer"
 						aria-label="Instagram"
@@ -325,17 +315,14 @@ function App() {
 						</svg>
 					</a>
 				</div>
-				<a className="footer-handle" href={INSTAGRAM.url} target="_blank" rel="noopener noreferrer">
-					{INSTAGRAM.handle}
-				</a>
 				<p className={`footer-copied${emailCopied ? " is-shown" : ""}`} role="status">
 					{emailCopied && <>Email copied: {CONTACT_EMAIL}</>}
 				</p>
 				<p className="footer-meta">
-					{/* The year can differ from the one in the ready-made HTML after New Year. */}
-					<span>© <span suppressHydrationWarning>{new Date().getFullYear()}</span> Shelby Floral</span>
+					<span>Utah Wedding Florist</span>
 					<span className="footer-meta-dot" aria-hidden="true"> · </span>
-					<Link to="/privacy">Privacy</Link>
+					{/* The year can differ from the one in the ready-made HTML after New Year. */}
+					<span suppressHydrationWarning>© {new Date().getFullYear()} Shelby Floral</span>
 				</p>
 			</footer>
 		</div>

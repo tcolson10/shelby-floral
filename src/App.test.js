@@ -26,12 +26,12 @@ const renderAt = (path) =>
 
 test('homepage shows every section', () => {
   renderAt('/');
-  expect(screen.getByRole('heading', { level: 1, name: /Utah Wedding Florist Shelby Floral/i })).toBeInTheDocument();
-  expect(screen.getByRole('heading', { name: /Selected Work/i })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { level: 1, name: /Shelby Floral/i })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: /Featured Weddings/i })).toBeInTheDocument();
   expect(screen.getByText(/Meet the Florist/i)).toBeInTheDocument();
-  expect(screen.getByRole('heading', { name: /How We'll Work Together/i })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: /How It Works/i })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: /Let's Create Something Beautiful/i })).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: /^Questions$/i })).toBeInTheDocument();
-  expect(screen.getByRole('heading', { name: /Tell Me About Your Day/i })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: /Send Inquiry/i })).toBeInTheDocument();
 });
 
@@ -105,13 +105,11 @@ test('the menu closes with Escape', () => {
   expect(button).toHaveAttribute('aria-expanded', 'false');
 });
 
-test('contact form marks its four required answers, and budget is optional', () => {
+test('contact form requires name, email and date', () => {
   renderAt('/');
   expect(screen.getByLabelText(/^Names \*/)).toBeRequired();
   expect(screen.getByLabelText(/^Email \*/)).toBeRequired();
-  expect(screen.getByLabelText(/^Wedding Date \*/)).toBeRequired();
-  expect(screen.getByLabelText(/^Venue & City \*/)).toBeRequired();
-  expect(screen.getByLabelText(/^Floral Budget$/)).not.toBeRequired();
+  expect(screen.getByLabelText(/^Event Date \*/)).toBeRequired();
 });
 
 describe('sending the inquiry form', () => {
@@ -120,27 +118,17 @@ describe('sending the inquiry form', () => {
     global.fetch = realFetch;
   });
 
-  test('an incomplete form is not sent and says what is missing', () => {
-    global.fetch = jest.fn();
-    renderAt('/');
-    fireEvent.click(screen.getByRole('button', { name: /Send Inquiry/i }));
-    expect(global.fetch).not.toHaveBeenCalled();
-    expect(screen.getByText(/Please add your names/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/^Names \*/)).toHaveAttribute('aria-invalid', 'true');
-    expect(screen.getByLabelText(/^Names \*/)).toHaveFocus();
-  });
-
-  test('a complete form is sent with readable labels, then thanks the visitor', async () => {
-    global.fetch = jest.fn().mockResolvedValue({ ok: true });
-    renderAt('/');
+  const fillRequired = () => {
     fireEvent.change(screen.getByLabelText(/^Names \*/), { target: { value: 'Test Bride & Test Groom' } });
     fireEvent.change(screen.getByLabelText(/^Email \*/), { target: { value: 'test@example.com' } });
-    fireEvent.change(screen.getByLabelText(/^Wedding Date \*/), { target: { value: '2027-06-12' } });
-    fireEvent.change(screen.getByLabelText(/^Venue & City \*/), { target: { value: 'Still deciding' } });
-    fireEvent.change(screen.getByLabelText(/^Floral Budget$/), { target: { value: '5000' } });
-    fireEvent.click(screen.getByLabelText('Ceremony'));
-    fireEvent.click(screen.getByLabelText('Reception'));
-    fireEvent.click(screen.getByRole('button', { name: /Send Inquiry/i }));
+    fireEvent.change(screen.getByLabelText(/^Event Date \*/), { target: { value: '2027-06-12' } });
+  };
+
+  test('a complete form is sent, then thanks the visitor', async () => {
+    global.fetch = jest.fn().mockResolvedValue({ ok: true });
+    renderAt('/');
+    fillRequired();
+    fireEvent.submit(screen.getByRole('button', { name: /Send Inquiry/i }).closest('form'));
 
     await waitFor(() => expect(screen.getByRole('heading', { name: /Thank You/i })).toBeInTheDocument());
     expect(global.fetch).toHaveBeenCalledTimes(1);
@@ -148,12 +136,9 @@ describe('sending the inquiry form', () => {
     expect(url).toMatch(/^https:\/\/formspree\.io\/f\//);
     const sent = Object.fromEntries(options.body.entries());
     expect(sent).toMatchObject({
-      Names: 'Test Bride & Test Groom',
+      fullName: 'Test Bride & Test Groom',
       email: 'test@example.com',
-      'Wedding date': 'June 12, 2027',
-      'Venue and city': 'Still deciding',
-      'Floral budget': '$5000',
-      'Would like designed': 'Ceremony, Reception',
+      date: '2027-06-12',
       _subject: 'New Inquiry: Test Bride & Test Groom, June 12, 2027',
     });
   });
@@ -161,13 +146,10 @@ describe('sending the inquiry form', () => {
   test('a failed send keeps the form and offers the email address', async () => {
     global.fetch = jest.fn().mockResolvedValue({ ok: false, status: 500 });
     renderAt('/');
-    fireEvent.change(screen.getByLabelText(/^Names \*/), { target: { value: 'Test' } });
-    fireEvent.change(screen.getByLabelText(/^Email \*/), { target: { value: 'test@example.com' } });
-    fireEvent.change(screen.getByLabelText(/^Wedding Date \*/), { target: { value: '2027-06-12' } });
-    fireEvent.change(screen.getByLabelText(/^Venue & City \*/), { target: { value: 'Provo' } });
-    fireEvent.click(screen.getByRole('button', { name: /Send Inquiry/i }));
+    fillRequired();
+    fireEvent.submit(screen.getByRole('button', { name: /Send Inquiry/i }).closest('form'));
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(/Something went wrong/i));
-    expect(screen.getByLabelText(/^Names \*/)).toHaveValue('Test');
+    expect(screen.getByLabelText(/^Names \*/)).toHaveValue('Test Bride & Test Groom');
   });
 });
 

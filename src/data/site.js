@@ -7,25 +7,24 @@ const SITE_URL = "https://www.shelbyfloral.com";
 
 const CONTACT_EMAIL = "shelby@shelbyfloral.com";
 
-const INSTAGRAM = { handle: "@shelbyfloral", url: "https://www.instagram.com/shelbyfloral/" };
 const TIKTOK_URL = "https://www.tiktok.com/@shelbyfloral";
-
-// The year shown in "Now Booking …" and in the FAQ. Change it here only.
-const BOOKING_YEAR = 2027;
 
 // The PEOPLE story shown under the homepage photo.
 const PRESS = {
 	outlet: "PEOPLE",
-	headline:
-		"Florist Gets Hired for Mountain Wedding, Then Realizes the Only Way to Get Flowers to Venue is By Ski Lift",
-	date: "August 2026",
 	url: "https://people.com/florist-has-to-take-each-arrangement-up-a-ski-lift-to-venue-exclusive-12035621",
 };
 
-const DEFAULT_DESCRIPTION = `Shelby Floral is a Utah wedding florist designing bouquets, arches, ceremony installations and reception florals. Now booking ${BOOKING_YEAR}.`;
+const DEFAULT_DESCRIPTION =
+	"Shelby Floral is a Utah wedding florist creating custom bouquets, arches, ceremony installations and reception florals. Request a quote today.";
 
-// Preview image for links shared in messages and on social media (1200 × 630).
-const DEFAULT_IMAGE = { src: "/images/og/home.jpg", alt: "Bridesmaids holding white bouquets beside the bride in the Utah mountains" };
+// Preview image for links shared in messages and on social media.
+const DEFAULT_IMAGE = {
+	src: "/images/portfolio/IMG_1325.jpg",
+	width: 1100,
+	height: 749,
+	alt: "Couple embracing beneath a veil in a mountain meadow, bride holding a white bouquet",
+};
 
 // One entry per real page. `title` is the browser-tab and search title.
 const PAGES = {
@@ -35,19 +34,14 @@ const PAGES = {
 		image: DEFAULT_IMAGE,
 	},
 	"/full-portfolio": {
-		title: "Wedding Flower Portfolio | Shelby Floral",
+		title: "Full Portfolio | Shelby Floral",
 		description:
 			"Bouquets, arches, aisle florals and reception designs from Shelby Floral weddings across Utah.",
-		image: { src: "/images/og/portfolio.jpg", alt: "Long reception table set with white flowers in the mountains" },
+		image: DEFAULT_IMAGE,
 	},
 	"/full-testimonials": {
 		title: "Client Reviews | Shelby Floral",
 		description: "What couples say about working with Shelby Floral, a Utah wedding florist.",
-		image: DEFAULT_IMAGE,
-	},
-	"/privacy": {
-		title: "Privacy | Shelby Floral",
-		description: "What shelbyfloral.com collects when you visit or send an inquiry, and how it is used.",
 		image: DEFAULT_IMAGE,
 	},
 };
@@ -81,9 +75,7 @@ const pageKey = (pathname) => {
 module.exports = {
 	SITE_URL,
 	CONTACT_EMAIL,
-	INSTAGRAM,
 	TIKTOK_URL,
-	BOOKING_YEAR,
 	PRESS,
 	DEFAULT_DESCRIPTION,
 	PAGES,
