@@ -449,12 +449,14 @@ nav li a:focus {
 }
 
 /* ======== HERO ======== */
-/* Sized to the large viewport (lvh: screen height with the phone's address
-   bar hidden), which stays the same while the bar collapses during scroll. */
+/* Sized to the small viewport (svh: screen height with the phone's address
+   bar showing), so on load the photo reaches exactly to the bottom of the
+   screen and the first scroll moves straight on to the next section. svh
+   doesn't change while the bar collapses, so the hero holds its size. */
 .hero {
 	position: relative;
 	height: 100vh;
-	height: 100lvh;
+	height: 100svh;
 	min-height: 600px;
 	display: flex;
 	align-items: center;
