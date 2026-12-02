@@ -1,25 +1,41 @@
 {
+	"framework": null,
+	"buildCommand": "npm run build",
+	"outputDirectory": "build",
+	"cleanUrls": true,
+	"trailingSlash": false,
+	"redirects": [
+		{ "source": "/partnerships", "destination": "/", "permanent": false }
+	],
 	"rewrites": [
-		{ "source": "/partnerships", "destination": "/partnerships.html" },
-		{ "source": "/(.*)", "destination": "/" }
+		{ "source": "/(home|portfolio|about|testimonials|contact|faq)", "destination": "/" }
 	],
 	"headers": [
 		{
-			"source": "/images/(.*)",
+			"source": "/(.*)",
 			"headers": [
-				{
-					"key": "Cache-Control",
-					"value": "public, max-age=31536000, immutable"
-				}
+				{ "key": "X-Content-Type-Options", "value": "nosniff" },
+				{ "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+				{ "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
+				{ "key": "Content-Security-Policy", "value": "frame-ancestors 'self'" }
 			]
 		},
 		{
 			"source": "/static/(.*)",
 			"headers": [
-				{
-					"key": "Cache-Control",
-					"value": "public, max-age=31536000, immutable"
-				}
+				{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+			]
+		},
+		{
+			"source": "/fonts/(.*)",
+			"headers": [
+				{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+			]
+		},
+		{
+			"source": "/images/(.*)",
+			"headers": [
+				{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
 			]
 		}
 	]
