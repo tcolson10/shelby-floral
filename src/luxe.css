@@ -830,7 +830,7 @@ nav li a:focus {
 		background: var(--paper);
 	}
 
-	nav {
+	header nav {
 		background-color: var(--paper);
 	}
 
@@ -1352,4 +1352,14 @@ nav li a:focus {
 .skip-link:focus {
 	top: 12px;
 	color: var(--white);
+}
+
+/* ---------- Reduced motion: FAQ answers open without animating ----------
+   (The earlier rule for this sat above the FAQ styles, so it never applied.) */
+
+@media (prefers-reduced-motion: reduce) {
+	.faq-answer-wrapper,
+	.lx-faq .faq-question::after {
+		transition: none;
+	}
 }

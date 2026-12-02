@@ -278,7 +278,9 @@ nav li a:focus {
 		display: flex;
 	}
 
-	nav {
+	/* Scoped to the header's menu. Written as plain "nav", this also hid the
+	   footer's links on phones. */
+	header nav {
 		position: fixed;
 		top: var(--mobile-header-height);
 		left: 0;
